@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#00361e">
+  <meta name="description" content="Choose your HVPS Term 4 dates and sharing reminders, then download a personalised calendar.">
+  <title>HVPS | Term Calendar</title>
+  <style>
+    :root{--paper:#f3f6f2;--white:#fff;--ink:#183c29;--muted:#596d5e;--green:#00361e;--green-light:#eaf2e8;--school-green:#3d8347;--line:#d5dfd3;--gold:#fdc703;--amber:#735500;--amber-light:#fff7d6;--violet:#735500;--violet-light:#fff7d6;--radius:9px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:12px}body{margin:0;background:var(--paper);color:var(--ink);font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button,a,input,select,summary{-webkit-tap-highlight-color:transparent}button{cursor:pointer}a{color:var(--green);text-underline-offset:3px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--school-green);outline-offset:3px}button:disabled{cursor:not-allowed;opacity:.5}svg{display:block;flex:none}h1,h2,h3,h4,p{margin-top:0}button svg{pointer-events:none}.wrap{width:min(1260px,calc(100% - 32px));margin:auto}
+    .site-header{height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--green);color:#fff;border-bottom:3px solid var(--gold);margin:0 -16px;padding:0 16px}.brand{display:flex;align-items:center;gap:9px}.brand-icon{width:32px;height:32px;background:var(--gold);border-radius:7px;display:grid;place-items:center;color:var(--green)}.brand-name{font-weight:750;font-size:17px;letter-spacing:-.4px}.brand-sub{font-size:10px;color:#dae8d9}.header-help{font-size:12px;font-weight:600;text-decoration:none;display:flex;gap:5px;align-items:center;color:#fff}
+    main{padding-top:16px}.layout{display:grid;grid-template-columns:300px minmax(0,1fr);align-items:start;gap:18px}.settings{position:sticky;top:12px}.panel{border:1px solid var(--line);border-radius:var(--radius);background:#fff}.panel-pad{padding:14px}.section-heading{display:flex;align-items:center;gap:7px;font-weight:700;font-size:13px;margin:0 0 11px}.step{background:var(--green-light);color:var(--green);font-size:10px;width:20px;height:20px;display:grid;place-items:center;border-radius:5px}.field-label{display:block;font-size:11px;font-weight:650;color:#34503b;margin-bottom:4px}.control{width:100%;border:1px solid #bdcebc;border-radius:6px;padding:6px 8px;min-height:35px;background:#fff;color:var(--ink);font-size:12px;min-width:0}.control:disabled{background:#f1f4ef;color:#7b897e}.control:focus{border-color:var(--school-green)}select.control{padding-right:20px}.hint{font-size:11px;color:var(--muted);line-height:1.4;margin:5px 0 0}.field{margin-bottom:11px}.field:last-child{margin-bottom:0}.sharing-fields{display:grid;grid-template-columns:99px minmax(0,1fr);gap:9px}.toggle-line{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px}.toggle-line label:first-child{font-size:12px;font-weight:600;cursor:pointer}.toggle-line p{font-size:10px;color:var(--muted);margin:2px 0 0}.switch{position:relative;display:inline-flex;align-items:center;flex:none;width:36px;height:28px;cursor:pointer}.switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}.switch-track{width:36px;height:22px;background:#bccabd;border-radius:20px;transition:background .15s}.switch-track:after{content:"";display:block;width:16px;height:16px;background:#fff;border-radius:50%;margin:3px;box-shadow:0 1px 2px #0002;transition:transform .15s}.switch input:checked+.switch-track{background:var(--school-green)}.switch input:checked+.switch-track:after{transform:translateX(14px)}.switch input:focus-visible+.switch-track{outline:3px solid var(--school-green);outline-offset:3px}.switch input:disabled{cursor:not-allowed}.switch input:disabled+.switch-track{opacity:.4}.divider{border:0;border-top:1px solid var(--line);margin:10px 0}.reminder-box{padding:9px 0;border-top:1px solid #e4ebe1}.reminder-box:last-child{padding-bottom:0}.reminder-controls{margin-top:5px;display:grid;gap:9px;grid-template-columns:1fr 1fr}.reminder-controls.single{grid-template-columns:1fr}.reminder-controls.single>div{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:center}.reminder-controls.single .field-label{margin:0}.settings-disclosure{border:0}.settings-disclosure>summary{display:none}.settings-disclosure form{display:grid;gap:10px}.save-note{font-size:10px;color:var(--muted);margin:0 2px}
+    .preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.preview-head h1{font-size:20px;line-height:1.2;letter-spacing:-.5px;font-weight:700;margin:0}.live{display:inline-flex;align-items:center;gap:4px;font-size:9px;letter-spacing:.4px;text-transform:uppercase;color:var(--green);font-weight:700;background:var(--green-light);padding:3px 5px;border-radius:4px;margin-left:5px;vertical-align:middle}.live:before{content:"";width:5px;height:5px;background:var(--school-green);border-radius:50%}.preview-sub{font-size:11px;color:var(--muted);margin:3px 0 0}.download{background:var(--green);color:#fff;border:1px solid var(--green);border-radius:6px;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;font-size:12px;font-weight:650;min-height:37px;white-space:nowrap}.download:hover{background:#16532f}.stats{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:7px;background:#fff;padding:8px 0;margin-bottom:9px}.stat{padding:0 12px;border-right:1px solid var(--line);display:flex;align-items:baseline;gap:6px;flex:1}.stat:last-child{border:0}.stat strong{font-size:18px;line-height:1.1;font-weight:700}.stat span{color:var(--muted);font-size:11px}.preview-info{color:var(--muted);font-size:10px;display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:11px}.legend{display:flex;align-items:center;gap:11px;flex-wrap:wrap}.legend span{display:inline-flex;align-items:center;gap:4px}.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--school-green)}.dot.sharing{background:#b38b00}.quiet-button{border:0;background:none;color:var(--green);font-size:11px;padding:3px 0;text-decoration:underline;text-underline-offset:3px}.notice{padding:8px 11px;border-radius:6px;background:var(--amber-light);border:1px solid #e5d793;font-size:11px;line-height:1.5;margin-bottom:10px;color:#634d10}.notice strong{font-weight:650}.notice[hidden]{display:none}
+    .week{margin:0 0 16px;scroll-margin-top:12px}.week-head{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:0 1px 5px}.week-title{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}.week h3{font-size:12px;margin:0;font-weight:750}.week-range{font-size:10px;color:var(--muted)}.week-count{color:var(--muted);font-size:10px;white-space:nowrap}.week-events{border:1px solid var(--line);background:#fff;border-radius:7px;overflow:hidden}.event{display:grid;grid-template-columns:82px minmax(0,1fr) 36px;gap:10px;padding:9px 11px;border-bottom:1px solid #e3e9df;align-items:center;transition:background .15s}.event:last-child{border-bottom:0}.event.off{background:#f7f9f5}.date-tile{text-align:left;align-self:start;display:flex;flex-direction:column;gap:3px;padding-top:1px}.date-tile strong{font-size:11px;line-height:1.3;font-weight:650;white-space:nowrap}.date-tile span{font-size:10px;color:var(--muted)}.event-title{font-size:12px;font-weight:600;line-height:1.4;margin:0;overflow-wrap:anywhere}.event.off .event-title{color:#647467}.event-extras{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin-top:3px}.event-kind{font-size:9px;color:var(--school-green);font-weight:600;display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.event-kind.sharing{color:var(--amber)}.badge{background:#e9eee6;color:#5d6e60;border-radius:3px;padding:0 4px;font-size:9px;font-weight:400}.badge.clash{background:var(--amber-light);color:var(--amber)}.event .switch{align-self:center}.event-details{font-size:11px;margin:0}.event-details summary{cursor:pointer;color:var(--muted);font-size:10px;width:fit-content}.event-details[open]{flex-basis:100%}.event-details p{margin:5px 0 0;color:#3d5945;white-space:pre-line;line-height:1.5}.week-note{font-size:11px;color:var(--muted);padding:6px 9px;border-left:2px solid var(--gold);margin:5px 0 0}.empty{text-align:center;color:var(--muted);padding:12px;border:1px dashed #bdcebc;border-radius:7px;font-size:11px}.download-note{font-size:10px;color:var(--muted);margin:0 0 10px}
+    .help{margin:16px 0 10px}.help>summary{padding:11px 14px;font-size:13px;font-weight:650;cursor:pointer}.help-body{padding:0 14px 13px}.help-intro{font-size:11px;color:var(--muted);margin-bottom:12px}.help-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.help-grid h3{font-size:12px;display:flex;align-items:center;gap:6px;margin:0 0 7px}.app-letter{display:grid;place-items:center;width:22px;height:22px;border-radius:4px;background:var(--green-light);color:var(--green);font-size:11px}.help-grid ol{padding-left:17px;margin:0;font-size:11px;line-height:1.6;color:#3d5945}.help-grid li{padding-left:1px;margin-bottom:5px}.help-grid a{font-size:10px}.help-extra{font-size:11px;line-height:1.6;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0}.about{font-size:10px;color:var(--muted);margin:0 1px 12px;line-height:1.5}.footer{border-top:1px solid var(--line);padding:10px 0 14px;font-size:10px;color:var(--muted)}.mobile-download{display:none}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;border-radius:7px;padding:10px 15px;box-shadow:0 5px 20px #0002;max-width:calc(100% - 24px);width:max-content;font-size:12px;z-index:10}.toast[hidden]{display:none}
+    dialog{border:1px solid var(--line);border-radius:12px;padding:20px;width:min(470px,calc(100% - 24px));color:var(--ink);box-shadow:0 15px 50px #0003;max-height:85dvh;overflow:auto}dialog::backdrop{background:#00361e77}dialog h2{font-size:20px;letter-spacing:-.4px;margin:10px 0}dialog p{font-size:12px;color:var(--muted)}.dialog-icon{background:var(--amber-light);color:var(--amber);width:34px;height:34px;border-radius:8px;display:grid;place-items:center}.change-list{margin:12px 0;padding:0;list-style:none;max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:6px}.change-list li{padding:8px 10px;border-bottom:1px solid var(--line);font-size:11px;line-height:1.5}.change-list li:last-child{border:0}.change-list span{display:block;font-size:10px;color:var(--muted);margin-top:2px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.secondary{background:#fff;border:1px solid #bdcebc;border-radius:6px;padding:8px 12px;font-size:12px;color:var(--ink)}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}noscript{display:block;background:var(--amber-light);padding:12px;border:1px solid #e5d793;margin:12px}.no-js{color:var(--muted);font-size:12px}
+    .reminder-row{display:grid;grid-template-columns:47px minmax(0,1fr) 36px;gap:7px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.reminder-row>label:first-child{font-size:11px;font-weight:600;cursor:pointer}.compact-times{display:flex;align-items:center;gap:5px;min-width:0}.compact-times span{font-size:10px;color:var(--muted)}.compact-times .control{flex:1;min-width:0;padding:6px}.compact-times .day-count{flex:0 0 40px;width:40px}
+    .header-help{border:0;background:none;padding:5px 0;cursor:pointer}.download-bottom{display:flex;align-items:center;gap:12px;margin:5px 0 16px}.download-bottom .download-note{margin:0}.import-modal{width:min(820px,calc(100% - 24px));padding:18px}.modal-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.modal-heading h2{margin:0}.modal-close{border:0;background:none;color:var(--ink);font-size:25px;line-height:1;padding:5px;min-width:34px;min-height:34px;border-radius:5px}.import-modal .help-body{padding:0}
+    @media(max-width:900px){.layout{grid-template-columns:280px minmax(0,1fr);gap:14px}.panel-pad{padding:12px}.stat{padding:0 8px;gap:4px}.stat span{font-size:10px}.preview-head h1{font-size:18px}.live{font-size:8px;margin-left:3px}.event{gap:8px;padding:8px 10px;grid-template-columns:74px minmax(0,1fr) 36px}.event-title{font-size:11px}.date-tile strong{font-size:10px}.help-grid{gap:14px}.download{padding:8px 10px}}
+    @media(max-width:700px){.wrap{width:calc(100% - 24px)}.site-header{height:55px;margin:0 -12px;padding:0 12px}.brand-name{font-size:15px}.brand-sub{font-size:9px}.brand-icon{width:29px;height:29px}.brand-icon svg{width:19px;height:19px}.header-help{font-size:10px}.header-help svg{width:14px;height:14px}main{padding-top:12px}.layout{display:block}.settings{position:static;margin-bottom:14px}.settings-disclosure{border:1px solid var(--line);background:#fff;border-radius:8px;overflow:hidden}.settings-disclosure>summary{display:list-item;padding:10px 12px;font-weight:650;font-size:12px;cursor:pointer}.settings-disclosure>summary span{font-size:10px;font-weight:400;color:var(--muted);margin-left:5px}.settings-disclosure form{padding:0 10px 10px;gap:8px}.settings-disclosure form .panel{border-radius:7px;background:#fafcf8}.settings-disclosure form .panel-pad{padding:10px}.section-heading{font-size:12px;margin-bottom:8px}.control{min-height:38px;font-size:12px}.sharing-fields{grid-template-columns:1fr 1.5fr;gap:9px}.reminder-box{padding:7px 0}.reminder-controls{margin-top:3px;grid-template-columns:1fr 1fr}.reminder-controls.single>div{grid-template-columns:1fr 1fr}.toggle-line{min-height:30px}.toggle-line label:first-child{font-size:11px}.field{margin-bottom:8px}.hint{font-size:10px}.divider{margin:7px 0}.preview-head{margin-bottom:8px}.preview-head h1{font-size:19px}.preview-sub{font-size:10px}.live{font-size:8px}.stats{padding:8px 0;margin-bottom:8px}.stat{padding:0 10px;gap:5px}.stat strong{font-size:18px}.stat span{font-size:10px}.preview-info{font-size:10px;gap:5px;margin-bottom:10px}.legend{gap:9px}.quiet-button{font-size:10px}.week{margin-bottom:13px}.week-range{font-size:10px}.week-count{font-size:9px}.event{padding:8px 9px;gap:8px;grid-template-columns:68px minmax(0,1fr) 36px}.event-title{font-size:11px}.date-tile strong{font-size:10px}.date-tile span{font-size:10px}.event-kind{font-size:9px}.event-details summary{font-size:10px}.switch{height:32px}.help{margin:14px 0 9px}.help>summary{padding:10px 12px;font-size:12px}.help-body{padding:0 12px 12px}.help-grid{grid-template-columns:1fr;gap:14px}.help-grid ol{font-size:12px}.help-grid a{font-size:11px}.footer{padding-bottom:14px;font-size:10px}.mobile-download{display:flex;position:fixed;bottom:0;left:0;right:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));gap:12px;align-items:center;justify-content:space-between;background:#fff;border-top:2px solid var(--gold);z-index:5}.mobile-download .download{padding:10px 13px;min-height:42px}.mobile-count{font-size:12px;font-weight:650;line-height:1.3}.mobile-count small{font-size:9px;color:var(--muted);display:block;font-weight:400}.toast{bottom:18px;font-size:11px}dialog{padding:17px}dialog h2{font-size:18px}.dialog-actions button{padding:9px 11px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+    @media print{.settings,.header-help,.download,.mobile-download,.quiet-button,.help,.toast{display:none!important}.layout{display:block}.event .switch{display:none}.event{grid-template-columns:82px 1fr}.event.off{display:none}.wrap{width:100%}.week{break-inside:avoid}.site-header{height:50px;background:#fff;color:var(--green)}.brand-sub{color:var(--muted)}.footer{padding-bottom:10px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site-header">
+      <div class="brand"><div class="brand-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-13 5 3 3 5-5"/></svg></div><div><div class="brand-name">HVPS <span style="font-weight:400">/ calendar</span></div></div></div>
+      <button type="button" class="header-help" aria-haspopup="dialog" aria-controls="import-help"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .6-1.5 1-1.5 2.5M12 16v1"/></svg>How to import</button>
+    </header>
+    <noscript>Please enable JavaScript to configure your dates and download your calendar. This page runs entirely in your browser.</noscript>
+    <main>
+      <div class="layout">
+        <aside class="settings" aria-label="Calendar settings">
+          <details class="settings-disclosure" id="settings-disclosure" open>
+            <summary>Calendar settings <span>Term & sharing</span></summary>
+            <form id="settings-form" autocomplete="off">
+              <section class="panel panel-pad" aria-labelledby="term-heading">
+                <h2 class="sr-only" id="term-heading">Term</h2>
+                <div class="field"><label class="field-label" for="term">Term</label><select class="control" id="term" name="term"><option value="2026-t4">Term 4, 2026</option></select><p class="hint">12 Oct – 11 Dec 2026</p></div>
+                <hr class="divider">
+                <div class="toggle-line"><div><label for="keyDates">Include key dates</label><p>28 school diary entries</p></div><label class="switch"><input type="checkbox" id="keyDates" name="keyDates" checked aria-label="Include term 4 key dates"><span class="switch-track" aria-hidden="true"></span></label></div>
+              </section>
+              <section class="panel panel-pad" aria-labelledby="sharing-heading">
+                <div class="toggle-line"><h2 class="section-heading" id="sharing-heading" style="margin:0">Sharing reminders</h2><label class="switch"><input type="checkbox" id="sharing" name="sharing" checked aria-label="Include sharing reminders"><span class="switch-track" aria-hidden="true"></span></label></div>
+                <hr class="divider">
+                <div class="sharing-fields"><div class="field"><label class="field-label" for="day">Sharing day</label><select class="control" id="day" name="day"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5" selected>Friday</option></select></div>
+                <div class="field"><label class="field-label" for="prefix">Entry prefix</label><input class="control" id="prefix" name="prefix" value="Sharing day - " maxlength="80" spellcheck="false"></div></div>
+                <div class="reminder-row"><label for="before">Before</label><div class="compact-times"><label class="sr-only" for="daysBefore">Days before</label><input class="control day-count" type="number" id="daysBefore" name="daysBefore" value="1" min="1" max="30" step="1" required><span>days</span><label class="sr-only" for="beforeTime">Reminder time</label><input class="control" type="time" id="beforeTime" name="beforeTime" value="18:00" required></div><label class="switch"><input type="checkbox" id="before" name="before" checked aria-label="Remind me before sharing day"><span class="switch-track" aria-hidden="true"></span></label></div>
+                <div class="reminder-row"><label for="today">On day</label><div class="compact-times"><label class="sr-only" for="todayTime">On-day reminder time</label><input class="control" type="time" id="todayTime" name="todayTime" value="07:30" required></div><label class="switch"><input type="checkbox" id="today" name="today" checked aria-label="Remind me on sharing day"><span class="switch-track" aria-hidden="true"></span></label></div>
+              </section>
+            </form>
+          </details>
+        </aside>
+        <section class="preview" aria-labelledby="preview-title">
+          <div class="preview-head"><div><h1 id="preview-title">Term 4, 2026 <span class="live">Live</span></h1><p class="preview-sub" id="preview-sub">Select entries to import.</p></div><button type="button" class="download" data-download disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download .ics</button></div>
+          <div class="stats" aria-label="Calendar summary" aria-live="polite" aria-atomic="true"><div class="stat"><strong id="stat-key">–</strong><span>key dates</span></div><div class="stat"><strong id="stat-sharing">–</strong><span>sharing</span></div><div class="stat"><strong id="stat-excluded">–</strong><span>excluded</span></div></div>
+          <div class="preview-info"><div class="legend"><span><i class="dot" aria-hidden="true"></i> Key dates</span><span><i class="dot sharing" aria-hidden="true"></i> Sharing</span></div><button type="button" class="quiet-button" id="jump-upcoming">Upcoming ↓</button></div>
+          <div class="notice" id="past-notice" hidden></div>
+          <div class="notice" id="clash-notice" hidden><strong>Mon 16 Nov is pupil free.</strong> Week 6 sharing is off by default. Check an alternative day with your teacher.</div>
+          <div class="notice" id="no-reminders-notice" hidden>Enable a reminder time to include sharing entries.</div>
+          <div id="weeks"><p class="no-js">Your weekly preview will appear here.</p></div>
+          <div class="download-bottom"><button type="button" class="download" data-download disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download .ics</button><p class="download-note">Only switched-on entries are downloaded.</p></div>
+        </section>
+      </div>
+      <p class="about">From the supplied Term 4 Diary Dates and Sharing Topics. Parent-made planner; check school updates. <a href="https://www.happyvalley.sa.edu.au/" target="_blank" rel="noopener noreferrer">HVPS website ↗</a></p>
+    </main>
+    <footer class="footer">Made with love by <a href="https://www.jamespaulduncan.com/" target="_blank" rel="noopener noreferrer">James Duncan</a>. <a href="mailto:hello@jamespaulduncan.com">Contact</a></footer>
+  </div>
+  <dialog class="import-modal" id="import-help" aria-labelledby="import-title"><div class="modal-heading"><h2 id="import-title">How to import</h2><button type="button" class="modal-close" id="close-help" aria-label="Close import help" autofocus>×</button></div><div class="help-body"><p class="help-intro">Download the .ics file, then import it on a computer. Use a synced calendar to see it on your phone.</p><div class="help-grid">
+        <section><h3><span class="app-letter">G</span> Google Calendar</h3><ol><li>Open Google Calendar → <strong>Settings → Import & export</strong>.</li><li>Select the <strong>.ics</strong> file and destination calendar.</li><li>Select <strong>Import</strong>.</li></ol><a href="https://support.google.com/calendar/answer/37118?hl=en" target="_blank" rel="noopener noreferrer">Google's import guide ↗</a></section>
+        <section><h3><span class="app-letter">A</span> Apple Calendar</h3><ol><li>On Mac, open Calendar → <strong>File → Import</strong>.</li><li>Select the <strong>.ics</strong> file, choose a calendar, then <strong>OK</strong>.</li><li>Use iCloud to sync to iPhone/iPad. You can also import an attachment from Apple Mail on iPhone.</li></ol><a href="https://support.apple.com/guide/calendar/import-or-export-calendars-icl1023/mac" target="_blank" rel="noopener noreferrer">Apple's Mac import guide ↗</a></section>
+        <section><h3><span class="app-letter">O</span> Outlook</h3><ol><li>In Outlook on the web, open Calendar → <strong>Add calendar → Upload from file</strong>.</li><li>Select the <strong>.ics</strong> file and destination calendar.</li><li>Select <strong>Import</strong> or <strong>Import and Save</strong>.</li></ol><a href="https://support.microsoft.com/en-us/outlook/import-or-subscribe-to-a-calendar-in-outlook-com-or-outlook-on-the-web" target="_blank" rel="noopener noreferrer">Microsoft's import guide ↗</a></section>
+      </div><p class="help-extra"><strong>Re-importing:</strong> Use a separate “HVPS Term 4” calendar. Imports do not sync; remove the previous import before importing again to avoid duplicates.<br><strong>School times:</strong> No published time means an all-day entry. Sharing entries last 15 minutes. Other timed entries without a published end last 1 hour.</p></div></dialog>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message"><div class="dialog-icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5m0 2v2"/></svg></div><h2 id="confirm-title">Change excluded entries?</h2><p id="confirm-message"></p><ul class="change-list" id="change-list"></ul><p>Updates their details and keeps their switches off.</p><div class="dialog-actions"><button type="button" class="secondary" id="cancel-change" autofocus>Cancel</button><button type="button" class="download" id="confirm-change">Apply change</button></div></dialog>
+  <div class="toast" id="toast" role="status" hidden></div><div id="announcer" class="sr-only" aria-live="polite"></div>
+  <script>
+  (() => {
+    'use strict';
+    // All school content and application code live in this file. No network requests.
+    const ZONE = 'Australia/Adelaide';
+    const TERM = Object.freeze({id:'2026-t4',start:'2026-10-12',end:'2026-12-11',weeks:9});
+    const DEFAULTS = Object.freeze({term:TERM.id,keyDates:true,sharing:true,day:5,prefix:'Sharing day - ',before:true,daysBefore:1,beforeTime:'18:00',today:true,todayTime:'07:30'});
+    const TOPICS = Object.freeze([
+      {week:1,title:'Holidays',description:'Share your favourite outing from the school holidays.'},
+      {week:2,title:'Statistics',description:'Think of one question to survey the class on. During sharing, collect the data. For example: What do you like more, cats or dogs?'},
+      {week:3,title:'Procedure',description:'Share instructions you have followed to create something, e.g. a recipe, craft project, or Lego instructions. You can show photos/video.'},
+      {week:4,title:'Would you rather...',description:'Would you rather have a pet unicorn or a pet dragon? Explain why.'},
+      {week:5,title:'Free Choice',description:'Choose your own topic to share with the class.'},
+      {week:6,title:'Push and Pull',description:'Bring an object that can be moved by either pushing or pulling.'},
+      {week:7,title:'Shapes',description:'Go on a shape hunt around your house. What 2D and 3D shapes can you find? Take photos of the shapes you find.'},
+      {week:8,title:'Christmas',description:'Share about family traditions or your favourite Christmas.'}
+    ].map(Object.freeze));
+    // A missing time is intentional: the notice did not provide one.
+    const KEY_DATES = Object.freeze([
+      ['tour-oct22','2026-10-22','School Tour','09:00','10:00'],
+      ['tour-oct27','2026-10-27','School Tour','17:30','18:30'],
+      ['council','2026-10-27','Governing Council Meeting','19:00'],
+      ['footsteps-oct29','2026-10-29','Year 6 Footsteps','09:00'],
+      ['assembly-oct30','2026-10-30','Assembly hosted by Miss V’s Class','09:30'],
+      ['teachers-day','2026-10-30','World Teacher’s Day'],
+      ['footsteps-nov5','2026-11-05','Year 6 Footsteps','09:00'],
+      ['transition-nov6','2026-11-06','2027 Reception Transitions'],
+      ['remembrance','2026-11-11','Remembrance Day'],
+      ['footsteps-nov12','2026-11-12','Year 6 Footsteps','09:00'],
+      ['transition-nov12','2026-11-12','2027 Reception Transitions'],
+      ['pevan-sarah','2026-11-13','Receptions to Pevan and Sarah'],
+      ['pupil-free','2026-11-16','PUPIL FREE DAY'],
+      ['volunteer-tea','2026-11-17','Volunteer Morning Tea'],
+      ['footsteps-nov19','2026-11-19','Year 6 Footsteps','09:00'],
+      ['assembly-nov20','2026-11-20','Assembly by Mrs Maddie & Ms Gray’s class','09:30'],
+      ['transition-nov20','2026-11-20','2027 Reception Transitions'],
+      ['tour-nov26','2026-11-26','School Tour','09:00','10:00'],
+      ['casual-day','2026-11-27','Casual Day - Sports Colours'],
+      ['crossing','2026-11-30','Year 4/5 Crossing Training'],
+      ['graduation-night','2026-12-03','Year 6 Graduation Night'],
+      ['celebration-night','2026-12-08','Celebration Night'],
+      ['reports','2026-12-09','Reports home'],
+      ['jp-excursion','2026-12-10','JP Belair Excursion'],
+      ['mp-movie','2026-12-10','MP Pizza & Movie'],
+      ['silent-disco','2026-12-10','Yr 5/6 Silent Disco & Class Party'],
+      ['graduation-assembly','2026-12-11','Graduation Assembly','09:30'],
+      ['term-finish','2026-12-11','Last Day of term - 2:15pm finish','14:15']
+    ].map(([id,date,title,time=null,endTime=null]) => Object.freeze({id:'key-'+id,date,title:'HVPS - '+title,time,endTime})));
+    const pad = n => String(n).padStart(2,'0');
+    const dateObject = iso => new Date(iso+'T12:00:00Z');
+    function addDays(iso,n){const d=dateObject(iso);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+    function mondayOf(iso){const weekday=dateObject(iso).getUTCDay();return addDays(iso,-((weekday+6)%7));}
+    function weekNumber(iso){return Math.floor((dateObject(mondayOf(iso))-dateObject(TERM.start))/604800000)+1;}
+    const wallFormatter = new Intl.DateTimeFormat('en-CA',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+    function adelaideNow(now=new Date()){const p=Object.fromEntries(wallFormatter.formatToParts(now).map(x=>[x.type,x.value]));return {date:`${p.year}-${p.month}-${p.day}`,time:`${p.hour}:${p.minute}:${p.second}`};}
+    function isPast(e,now=new Date()){const local=adelaideNow(now);return e.time?`${e.date}T${e.time}:00`<`${local.date}T${local.time}`:e.date<local.date;}
+    function sanitiseConfig(raw={}){
+      const c={...DEFAULTS};
+      for(const k of ['keyDates','sharing','before','today']) if(typeof raw[k]==='boolean')c[k]=raw[k];
+      if(Number.isInteger(Number(raw.day))&&Number(raw.day)>=1&&Number(raw.day)<=5)c.day=Number(raw.day);
+      if(Number.isInteger(Number(raw.daysBefore))&&Number(raw.daysBefore)>=1&&Number(raw.daysBefore)<=30)c.daysBefore=Number(raw.daysBefore);
+      if(typeof raw.prefix==='string')c.prefix=raw.prefix.replace(/[\x00-\x1f\x7f]/g,'').slice(0,80);
+      for(const k of ['beforeTime','todayTime'])if(typeof raw[k]==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(raw[k]))c[k]=raw[k];
+      return c;
+    }
+    function generateEvents(config){
+      const c=sanitiseConfig(config);
+      const keys=KEY_DATES.map(e=>({...e,kind:'key',available:c.keyDates,clash:false,duration:e.time&&!e.endTime?60:null,description:''}));
+      const sharing=TOPICS.flatMap(t=>{
+        const sharingDate=addDays(TERM.start,(t.week-1)*7+c.day-1);
+        const clash=sharingDate==='2026-11-16';
+        const common={kind:'sharing',week:t.week,topic:t.title,sharingDate,clash,description:`Topic: ${t.title}\n${t.description}`+(clash?'\n\nPUPIL-FREE DAY: Confirm alternative sharing arrangements with your teacher.':'')};
+        return [
+          {...common,id:`sharing-${t.week}-before`,date:addDays(sharingDate,-c.daysBefore),time:c.beforeTime,endTime:null,duration:15,mode:'before',available:c.sharing&&c.before,title:`${c.prefix}REMINDER: ${t.title} - WEEK ${t.week}`},
+          {...common,id:`sharing-${t.week}-today`,date:sharingDate,time:c.todayTime,endTime:null,duration:15,mode:'today',available:c.sharing&&c.today,title:`${c.prefix}TODAY: ${t.title} - WEEK ${t.week}`}
+        ];
+      });
+      return [...keys,...sharing].sort((a,b)=>(a.date+'T'+(a.time||'')).localeCompare(b.date+'T'+(b.time||''))||a.id.localeCompare(b.id));
+    }
+    function isSelected(e,choices,now=new Date()){return typeof choices[e.id]==='boolean'?choices[e.id]:!isPast(e,now)&&!e.clash;}
+    function isIncluded(e,choices,now=new Date()){return e.available&&isSelected(e,choices,now);}
+    function fingerprint(e){return JSON.stringify([e.title,e.date,e.time,e.endTime,e.description,e.duration,e.available,e.clash]);}
+    function affectedExcluded(oldConfig,newConfig,choices,now=new Date()){
+      const after=new Map(generateEvents(newConfig).map(e=>[e.id,e]));
+      return generateEvents(oldConfig).filter(e=>!isSelected(e,choices,now)&&fingerprint(e)!==fingerprint(after.get(e.id))).map(e=>({before:e,after:after.get(e.id)}));
+    }
+    function planChange(oldConfig,newConfig,choices,now=new Date()){
+      const next=sanitiseConfig(newConfig),affected=affectedExcluded(oldConfig,next,choices,now),nextChoices={...choices};
+      // A confirmed edit never silently re-includes an excluded entry.
+      for(const item of affected)nextChoices[item.before.id]=false;
+      return {config:next,choices:nextChoices,affected};
+    }
+    function escapeICS(value){return String(value).replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/;/g,'\\;').replace(/,/g,'\\,');}
+    function foldLine(line){
+      let result='',current='',bytes=0;const encoder=new TextEncoder();
+      for(const char of line){const length=encoder.encode(char).length;if(bytes+length>75){result+=current+'\r\n';current=' ';bytes=1;}current+=char;bytes+=length;}
+      return result+current;
+    }
+    function hash(value){let h=2166136261;for(const c of value){h^=c.codePointAt(0);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
+    const compact = iso => iso.replace(/-/g,'');
+    const dateTime = e => compact(e.date)+'T'+e.time.replace(':','')+'00';
+    function makeICS(events,config,stamp=new Date()){
+      const namespace=hash(`${config.day}|${config.prefix}`);
+      const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//HVPS Family Term Planner//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:HVPS - Term 4 2026','X-WR-TIMEZONE:'+ZONE,
+        'BEGIN:VTIMEZONE','TZID:'+ZONE,'X-LIC-LOCATION:'+ZONE,
+        'BEGIN:STANDARD','DTSTART:20080406T030000','TZOFFSETFROM:+1030','TZOFFSETTO:+0930','TZNAME:ACST','RRULE:FREQ=YEARLY;BYMONTH=4;BYDAY=1SU','END:STANDARD',
+        'BEGIN:DAYLIGHT','DTSTART:20081005T020000','TZOFFSETFROM:+0930','TZOFFSETTO:+1030','TZNAME:ACDT','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=1SU','END:DAYLIGHT','END:VTIMEZONE'];
+      const dtstamp=stamp.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+      for(const e of events){
+        lines.push('BEGIN:VEVENT',`UID:hvps-${TERM.id}-${e.id}${e.kind==='sharing'?'-'+namespace:''}@family-term-planner`,'DTSTAMP:'+dtstamp,'SUMMARY:'+escapeICS(e.title),...(e.description?['DESCRIPTION:'+escapeICS(e.description)]:[]),'STATUS:CONFIRMED','TRANSP:TRANSPARENT');
+        if(!e.time){lines.push('DTSTART;VALUE=DATE:'+compact(e.date),'DTEND;VALUE=DATE:'+compact(addDays(e.date,1)));}
+        else{lines.push(`DTSTART;TZID=${ZONE}:`+dateTime(e));if(e.endTime)lines.push(`DTEND;TZID=${ZONE}:`+dateTime({...e,time:e.endTime}));else if(e.duration)lines.push('DURATION:PT'+(e.duration%60===0?e.duration/60+'H':e.duration+'M'));}
+        lines.push('END:VEVENT');
+      }
+      lines.push('END:VCALENDAR');return lines.map(foldLine).join('\r\n')+'\r\n';
+    }
+    globalThis.HVPSCalendar=Object.freeze({ZONE,TERM,DEFAULTS,TOPICS,KEY_DATES,addDays,mondayOf,weekNumber,adelaideNow,isPast,sanitiseConfig,generateEvents,isSelected,isIncluded,affectedExcluded,planChange,escapeICS,foldLine,makeICS});
+    if(typeof document==='undefined')return;
+
+    const $=id=>document.getElementById(id);
+    let config={...DEFAULTS},choices={},pending=null,originControl=null,debounceTimer,toastTimer;
+    const form=$('settings-form');
+    const dateFmt=new Intl.DateTimeFormat('en-AU',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long'});
+    const shortFmt=new Intl.DateTimeFormat('en-AU',{timeZone:'UTC',day:'numeric',month:'short'});
+    const weekDayFmt=new Intl.DateTimeFormat('en-AU',{timeZone:'UTC',weekday:'short'});
+    const escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function prettyTime(time){if(!time)return 'All day';const [h,m]=time.split(':').map(Number);return (h%12||12)+(m?':'+pad(m):'')+' '+(h>=12?'pm':'am');}
+    function longDate(iso){return dateFmt.format(dateObject(iso));}
+    function shortDate(iso){return shortFmt.format(dateObject(iso));}
+    function endInfo(e){if(e.endTime)return {date:e.date,time:e.endTime};if(!e.time||!e.duration)return null;const [h,m]=e.time.split(':').map(Number),minutes=h*60+m+e.duration;return {date:addDays(e.date,Math.floor(minutes/1440)),time:pad(Math.floor(minutes/60)%24)+':'+pad(minutes%60)};}
+    function timeRange(e){const end=endInfo(e);return prettyTime(e.time)+(end?' - '+prettyTime(end.time)+(end.date!==e.date?' (+1 day)':''):'');}
+    function eventWhen(e){return longDate(e.date)+' · '+timeRange(e);}
+    function syncControls(){
+      for(const [key,value]of Object.entries(config)){const el=$(key);if(!el)continue;if(el.type==='checkbox')el.checked=value;else el.value=value;}
+      for(const id of ['day','prefix','before','today'])$(id).disabled=!config.sharing;
+      for(const id of ['daysBefore','beforeTime'])$(id).disabled=!config.sharing||!config.before;
+      $('todayTime').disabled=!config.sharing||!config.today;
+    }
+    function showToast(message){clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;toastTimer=setTimeout(()=>$('toast').hidden=true,5500);}
+    function render(){
+      const now=new Date(),all=generateEvents(config),active=all.filter(e=>e.available),included=active.filter(e=>isSelected(e,choices,now));
+      syncControls();
+      const keyCount=included.filter(e=>e.kind==='key').length,sharingCount=included.length-keyCount;
+      $('stat-key').textContent=keyCount;$('stat-sharing').textContent=sharingCount;$('stat-excluded').textContent=active.length-included.length;
+      $('preview-sub').textContent=`${included.length} of ${active.length} entries selected`;
+      document.querySelectorAll('[data-download]').forEach(b=>b.disabled=!included.length);
+      const pastOff=active.filter(e=>isPast(e,now)&&!isSelected(e,choices,now)).length;
+      $('past-notice').hidden=!pastOff;
+      $('past-notice').textContent=`${pastOff} past ${pastOff===1?'entry is':'entries are'} off. Toggle to include.`;
+      $('clash-notice').hidden=!(config.sharing&&config.day===1&&(config.before||config.today));
+      $('no-reminders-notice').hidden=!(config.sharing&&!config.before&&!config.today);
+      const buckets=new Map();for(let i=0;i<TERM.weeks;i++)buckets.set(addDays(TERM.start,i*7),[]);
+      for(const e of active){const monday=mondayOf(e.date);if(!buckets.has(monday))buckets.set(monday,[]);buckets.get(monday).push(e);}
+      const markup=[...buckets].sort(([a],[b])=>a.localeCompare(b)).map(([monday,events])=>{
+        const week=weekNumber(monday),title=week<1?'Before term':week>9?'After term':'Week '+week;
+        const count=events.filter(e=>isSelected(e,choices,now)).length;
+        const rows=events.map(e=>{
+          const on=isSelected(e,choices,now),past=isPast(e,now),kind=e.kind==='key'?'Key date':e.mode==='before'?'Sharing · reminder':'Sharing · today';
+          const badge=(past?'<span class="badge">Past</span>':'')+(!on?'<span class="badge">Excluded</span>':'')+(e.clash?'<span class="badge clash">Pupil-free day</span>':'');
+          const details=e.description?`<details class="event-details"><summary>Details</summary><p>${escapeHTML(e.description)}</p></details>`:'';
+          return `<article class="event${on?'':' off'}" data-event="${e.id}" data-date="${e.date}"><div class="date-tile"><strong>${weekDayFmt.format(dateObject(e.date))} ${shortDate(e.date)}</strong><span>${escapeHTML(timeRange(e))}</span></div><div><h4 class="event-title">${escapeHTML(e.title)}</h4><div class="event-extras"><span class="event-kind ${e.kind==='sharing'?'sharing':''}">${kind}${badge}</span>${details}</div></div><label class="switch"><input type="checkbox" data-event-id="${e.id}"${on?' checked':''} aria-label="Include ${escapeHTML(e.title)} on ${escapeHTML(longDate(e.date))}"><span class="switch-track" aria-hidden="true"></span></label></article>`;
+        }).join('');
+        return `<section class="week" data-week="${monday}"><div class="week-head"><div class="week-title"><h3>${title}</h3><span class="week-range">${shortDate(monday)} – ${shortDate(addDays(monday,6))}</span></div><span class="week-count">${count} / ${events.length} selected</span></div>${rows?'<div class="week-events">'+rows+'</div>':'<div class="empty">'+(active.length?'No calendar entries this week.':'Enable school dates or sharing reminders to see entries.')+'</div>'}${week===9&&config.sharing?'<p class="week-note">No sharing this week.</p>':''}</section>`;
+      }).join('');
+      // Preserve open descriptions and keyboard focus when a switch updates the preview.
+      const openIDs=new Set([...$('weeks').querySelectorAll('.event-details[open]')].map(el=>el.closest('[data-event]').dataset.event));
+      const focused=document.activeElement?.dataset?.eventId;
+      $('weeks').innerHTML=markup;
+      for(const details of $('weeks').querySelectorAll('.event-details'))if(openIDs.has(details.closest('[data-event]').dataset.event))details.open=true;
+      if(focused)$('weeks').querySelector(`[data-event-id="${focused}"]`)?.focus({preventScroll:true});
+    }
+    function commitChange(transaction){config=transaction.config;choices=transaction.choices;render();$('announcer').textContent='Calendar settings updated. '+$('preview-sub').textContent;}
+    function requestChange(next,control){
+      const transaction=planChange(config,next,choices);
+      if(JSON.stringify(transaction.config)===JSON.stringify(config)){syncControls();return;}
+      if(transaction.affected.length){
+        pending=transaction;originControl=control;syncControls();
+        const n=transaction.affected.length;
+        $('confirm-message').textContent=`This changes ${n} excluded ${n===1?'entry':'entries'}. Apply the change?`;
+        $('change-list').innerHTML=transaction.affected.map(({before,after})=>`<li>${escapeHTML(before.title)}<span>${escapeHTML(eventWhen(before))}${before.date!==after.date||before.time!==after.time?' → '+escapeHTML(eventWhen(after)):''}${before.title!==after.title?' · New title: '+escapeHTML(after.title):''}${before.available!==after.available?' · '+(after.available?'Shown in preview':'Hidden by this setting'):''}</span></li>`).join('');
+        $('confirm-dialog').showModal();
+      }else commitChange(transaction);
+    }
+    function readConfig(){return sanitiseConfig({term:$('term').value,keyDates:$('keyDates').checked,sharing:$('sharing').checked,day:Number($('day').value),prefix:$('prefix').value,before:$('before').checked,daysBefore:Number($('daysBefore').value),beforeTime:$('beforeTime').value,today:$('today').checked,todayTime:$('todayTime').value});}
+    function handleSetting(target){clearTimeout(debounceTimer);if(!form.reportValidity())return;requestChange(readConfig(),target);}
+    form.addEventListener('submit',e=>{e.preventDefault();handleSetting(document.activeElement);});
+    form.addEventListener('change',e=>handleSetting(e.target));
+    $('prefix').addEventListener('input',e=>{clearTimeout(debounceTimer);const target=e.target;debounceTimer=setTimeout(()=>handleSetting(target),400);});
+    $('weeks').addEventListener('change',e=>{
+      const id=e.target.dataset.eventId;if(!id)return;
+      choices[id]=e.target.checked;render();
+    });
+    function closeDialog(apply){const transaction=pending;pending=null;$('confirm-dialog').close();if(apply&&transaction){commitChange(transaction);showToast('Settings updated. Excluded entries are still off.');}else syncControls();originControl?.focus({preventScroll:true});originControl=null;}
+    $('confirm-change').addEventListener('click',()=>closeDialog(true));
+    $('cancel-change').addEventListener('click',()=>closeDialog(false));
+    $('confirm-dialog').addEventListener('cancel',e=>{e.preventDefault();closeDialog(false);});
+    document.querySelectorAll('[data-download]').forEach(button=>button.addEventListener('click',()=>{
+      clearTimeout(debounceTimer);
+      // Flush any unfinished edit first. A pending exclusion confirmation must resolve before export.
+      if(!form.reportValidity())return;
+      if(JSON.stringify(readConfig())!==JSON.stringify(config)){handleSetting(document.activeElement);if(pending)return;}
+      const events=generateEvents(config).filter(e=>isIncluded(e,choices));if(!events.length){showToast('Choose at least one entry to download.');render();return;}
+      const blob=new Blob([makeICS(events,config)],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+      link.href=url;link.download='hvps-term-4-2026.ics';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      showToast(`${events.length} entries prepared. Import the .ics file into your calendar.`);
+    }));
+    $('jump-upcoming').addEventListener('click',()=>{
+      const today=adelaideNow().date,target=[...$('weeks').querySelectorAll('[data-event]')].find(el=>el.dataset.date>=today);
+      if(target)target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'center'});else showToast('There are no upcoming entries in this term.');
+    });
+    document.querySelector('.header-help').addEventListener('click',()=>$('import-help').showModal());
+    $('close-help').addEventListener('click',()=>$('import-help').close());
+    function keepDesktopSettingsOpen(){if(matchMedia('(min-width: 701px)').matches)$('settings-disclosure').open=true;}
+    $('settings-disclosure').addEventListener('toggle',keepDesktopSettingsOpen);
+    window.addEventListener('resize',keepDesktopSettingsOpen);
+    // Reflect a day or time passing while the page remains open, except during an edit.
+    setInterval(()=>{if(!pending&&!form.contains(document.activeElement))render();},60000);
+    render();
+  })();
+  </script>
+</body>
+</html>
