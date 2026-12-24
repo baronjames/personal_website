@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b1f16">
+    <title>CargoOffice: Freight Lords</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f3a27'/%3E%3Cpath d='M5 20V10l5 5 6-9 6 9 5-5v10z' fill='%23e7c063'/%3E%3Crect x='5' y='22' width='22' height='4' fill='%23e7c063'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/lords.css">
+</head>
+<body>
+    <div id="app">
+        <div id="title" class="scene" hidden></div>
+        <div id="game" class="scene" hidden>
+            <div id="mapwrap" class="framed"><canvas id="map" tabindex="0" aria-label="Map of Australia"></canvas><div id="hint"></div><div id="log" aria-live="polite"></div><div id="turn" hidden></div><div id="status"></div></div>
+            <div id="side"></div>
+            <div id="bar"></div>
+        </div>
+        <div id="duel" class="scene" hidden></div>
+    </div>
+    <div id="modals"></div>
+    <div id="tip" hidden></div>
+    <noscript><p style="color:#fff;padding:2em;font:18px Georgia,serif">Freight Lords needs JavaScript. So does most freight, these days.</p></noscript>
+    <script src="js/data.js"></script>
+    <script src="js/world.js"></script>
+    <script src="js/battle.js"></script>
+    <script src="js/rules.js"></script>
+    <script src="js/country.js"></script>
+    <script src="js/ai.js"></script>
+    <script src="js/forge.js"></script>
+    <script src="js/models.js"></script>
+    <script src="js/scenery.js"></script>
+    <script src="js/icons.js"></script>
+    <script src="js/faces.js"></script>
+    <script src="js/paint.js"></script>
+    <script src="js/jobs.js"></script>
+    <script src="js/art.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/screens.js"></script>
+    <script src="js/depot.js"></script>
+    <script src="js/duel.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

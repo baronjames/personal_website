@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Games - James Duncan</title>
+  <meta name="author" content="James Duncan">
+  <meta name="description" content="Browser games by James Duncan.">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: light dark; --bg: #fff; --ink: #1b1b1b; --mute: #5f5f5f; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #161616; --ink: #f0f0f0; --mute: #a3a3a3; } }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { max-width: 708px; margin: 0 auto; padding: 64px 24px; background: var(--bg); color: var(--ink); font: 18px/1.45 Barlow, system-ui, sans-serif; }
+    h1 { font-size: 40px; line-height: 1.1; font-weight: 600; }
+    h2 { font-size: 24px; line-height: 1.25; font-weight: 600; margin-top: 12px; }
+    p, footer { color: var(--mute); }
+    ul { list-style: none; margin: 40px 0 56px; }
+    li + li { margin-top: 40px; }
+    a { color: inherit; }
+    li a { display: block; text-decoration: none; }
+    li a:hover h2 { text-decoration: underline; text-underline-offset: 3px; }
+    a:focus-visible { outline: 3px solid currentColor; outline-offset: 6px; }
+    img { display: block; width: 100%; height: auto; }
+
+    @media (max-width: 600px) { body { padding: 40px 20px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Games</h1>
+    <p>Play them in your browser.</p>
+
+    <!-- To add a game: copy an <li>, and put a 1320x440 image in images/ -->
+    <ul>
+      <li>
+        <a href="freight-lords/">
+          <img src="images/freight-lords.webp" width="1320" height="440" alt="">
+          <h2>Freight Lords</h2>
+          <p>A turn-based argument about who gets to drive to Adelaide.</p>
+        </a>
+      </li>
+      <li>
+        <a href="truck-rally/">
+          <img src="images/truck-rally.webp" width="1320" height="440" alt="">
+          <h2>The Great Australian Truck Rally</h2>
+          <p>Top-down truck racing with freight on board.</p>
+        </a>
+      </li>
+      <li>
+        <a href="reel-jerks/">
+          <img src="images/reel-jerks.webp" width="1320" height="440" alt="">
+          <h2>Reel Jerks</h2>
+          <p>A card game about fish, rods and being a terrible person. For 2 to 8 jerks.</p>
+        </a>
+      </li>
+      <li>
+        <a href="universal-freight/">
+          <img src="images/universal-freight.webp" width="1320" height="440" alt="">
+          <h2>Universal Freight</h2>
+          <p>An incremental freight game. It starts with one parcel.</p>
+        </a>
+      </li>
+    </ul>
+  </main>
+  <footer><a href="../">jamespaulduncan.com</a></footer>
+</body>
+</html>

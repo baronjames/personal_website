@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Universal Freight</title>
+    <meta name="description" content="An incremental freight game. It starts with one parcel.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23c98f55' d='M3 9l13-6 13 6v15l-13 6-13-6z'/%3E%3Cpath fill='%23a9713b' d='M16 15l13-6v15l-13 6z'/%3E%3Cpath fill='%23f26a1b' d='M9 6.2l13 6v6l-3-1.2v-4L6 7.6z'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/game.css">
+</head>
+<body class="solo" data-era="docket">
+
+<header id="bar">
+    <div class="brand"><span id="brand-name">Universal Freight</span><span id="stage-name"></span></div>
+    <nav>
+        <button type="button" class="ghost" id="btn-stickers">Stickers <b id="sticker-count">0</b></button>
+        <button type="button" class="ghost" id="btn-sound" aria-pressed="true">Sound on</button>
+        <button type="button" class="ghost" id="btn-settings">Settings</button>
+    </nav>
+</header>
+
+<section id="view" aria-label="The road">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <button type="button" id="horn" title="Sound the horn (H)">Horn</button>
+    <button type="button" id="pickup" hidden aria-label="Pick up the fallen parcel"></button>
+</section>
+
+<section id="figures" aria-label="Totals"></section>
+
+<main id="board">
+    <div class="col" id="dock"></div>
+    <div class="col" id="yard"></div>
+    <div class="col" id="office"></div>
+</main>
+
+<div id="slips" aria-live="polite"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="sign" aria-hidden="true"></div>
+<div id="floats" aria-hidden="true"></div>
+
+<dialog id="modal"></dialog>
+
+<noscript>This game needs JavaScript. So does most freight.</noscript>
+
+<script src="js/format.js"></script>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
