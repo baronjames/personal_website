@@ -37,10 +37,14 @@
     FX.glow = (x, z, r, c, a, y) => mark(decal, 690, x, (y || 0) + 0.03, z, 0, r, r, 1, 0, c, a, 1, 0, 0.85);
     FX.circle = (x, z, r, rot, tile, c, a, fill, y) => mark(decal, 690, x, (y || 0) + 0.04, z, rot, r, r, 0, tile, c, a, fill === undefined ? 1 : fill, 0, 0.55);
     FX.disc = (x, z, r, c, a, inner) => mark(decal, 690, x, 0.035, z, 0, r, r, 5, 0, c, a, 0, inner || 0, 0.6);
+    /* a slice of a circle, nothing to be afraid of. half: how wide, each side. fade: 1 dies away towards the rim, 0 has an edge to it */
+    FX.sector = (x, z, rot, r, half, c, a, fade, add) => mark(decal, 690, x, 0.033, z, rot, r, r, 6, 0, c, a, fade || 0, half, add === undefined ? 0.4 : add);
     /* Warnings. Always the same angry berry, always on top: if it looks like this, don't stand in it. t: 0..1 until it happens */
     const BERRY = [0.9, 0.12, 0.42]; FX.BERRY = BERRY;
     FX.warnDisc = (x, z, r, t, inner, a) => mark(warn, 255, x, 0.06, z, 0, r, r, 2, 0, BERRY, a || 1, t, inner ? inner / r : 0, 0);
     FX.warnLane = (x, z, rot, w, L, t) => mark(warn, 255, x + sin(rot) * L / 2, 0.06, z + cos(rot) * L / 2, rot, w / 2, L / 2, 3, 0, BERRY, 1, t, 0, 0);
+    /* and somewhere you can. Goes over the top of a warning, so mind the order */
+    FX.safe = (x, z, r, c, a) => { mark(warn, 255, x, 0.07, z, 0, r, r, 6, 0, c, a, 0, 9, 0); mark(warn, 255, x, 0.075, z, 0, r, r, 5, 0, [1, 1, 1], a, 0, 0.86, 0); };
     FX.warnCone = (x, z, rot, r, half, t) => mark(warn, 255, x, 0.06, z, rot, r, r, 4, 0, BERRY, 1, t, half, 0);
     FX.sprite = (tile, x, y, z, s, rot, c, a, add, stretch, vx, vy, vz, flutter) => { const d = ink.data; if (ink.n >= MAX + 1390) return; const i = ink.n++ * 16; d[i] = x; d[i + 1] = y; d[i + 2] = z; d[i + 3] = s; d[i + 4] = c[0]; d[i + 5] = c[1]; d[i + 6] = c[2]; d[i + 7] = a; d[i + 8] = rot; d[i + 9] = tile; d[i + 10] = add * lit; d[i + 11] = stretch || 0; d[i + 12] = vx || 0; d[i + 13] = vy || 0; d[i + 14] = vz || 0; d[i + 15] = flutter || 0; };
     /* sits over everything: name tags, exclamation marks */

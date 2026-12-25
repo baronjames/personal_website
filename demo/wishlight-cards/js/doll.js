@@ -49,6 +49,8 @@
     const TORSO = Doll.TORSO = [[0.545, 0.086, 0.074], [0.575, 0.1, 0.084], [0.61, 0.104, 0.086], [0.655, 0.094, 0.077], [0.7, 0.08, 0.065], [0.75, 0.081, 0.065], [0.81, 0.092, 0.075], [0.86, 0.097, 0.077], [0.9, 0.092, 0.066], [0.93, 0.072, 0.054], [0.95, 0.046, 0.042], [0.965, 0.036, 0.036]];
     const LEG = Doll.LEG = [[0.05, 0.03], [0.09, 0.032], [0.15, 0.037], [0.215, 0.0465], [0.27, 0.045], [0.33, 0.043], [0.4, 0.049], [0.48, 0.057], [0.55, 0.061], [0.6, 0.058]];
     Doll.legX = y => 0.055 + 0.005 * WL.sat((0.585 - y) / 0.5); Doll.legR = y => WL.table(LEG, y);
+    /* The outside of her left leg, and off further out. It is not a round pole: there is a calf, and socks that forget about it sink in */
+    Doll.legAt = (a, y, off) => { const r = WL.table(LEG, y) + (off || 0); return [Doll.legX(y) + Math.sin(a) * r, y, Math.cos(a) * r * 1.03 - 0.006 * Math.sin(Math.PI * WL.sat((0.33 - y) / 0.26)) + 0.002]; };
     Doll.body = function (m, o) {
         o = o || {}; const skin = WL.rgb(o.skin || '#ffe4d6'), rosy = WL.mix(skin, '#ff9d98', 0.32);
         // head
@@ -72,7 +74,7 @@
             // a hand: palm, four fingers thinking about it, and a thumb
             if (!o.noHand) { m.set({bone: side > 0 ? B.handL : B.handR, line: 0.7}); m.push(Doll.armFrame); m.push(WL.M.at(0, UP + LO, 0)); const grip = side < 0 && o.grip; Doll.hand(m, grip, skin); m.pop(); m.pop(); m.set({line: 0.9}); }
             // legs
-            m.set({bone: W.leg(side), col: (x, y) => WL.mix(skin, rosy, 0.55 * Math.exp(-Math.pow((y - 0.335) / 0.022, 2)))}); m.grid(14, 26, (u, v) => { const a = u * TAU, y = 0.05 + 0.55 * v, r = WL.table(LEG, y); return [Doll.legX(y) + Math.sin(a) * r, y, Math.cos(a) * r * 1.03 - 0.006 * Math.sin(Math.PI * WL.sat((0.33 - y) / 0.26)) + 0.002]; }, {wrap: true});
+            m.set({bone: W.leg(side), col: (x, y) => WL.mix(skin, rosy, 0.55 * Math.exp(-Math.pow((y - 0.335) / 0.022, 2)))}); m.grid(14, 26, (u, v) => Doll.legAt(u * TAU, 0.05 + 0.55 * v), {wrap: true});
             if (!o.shod) { m.set({bone: side > 0 ? B.footL : B.footR, col: skin}); m.blob([{at: [0.06, 0.045, 0.004], r: [0.031, 0.045, 0.034], c: skin}, {at: [0.061, 0.026, 0.045], r: [0.034, 0.025, 0.05], c: skin, k: 0.03}], {cell: 0.012, floor: 0.002}); }
         });
         return m;
@@ -135,6 +137,9 @@
     };
 
     /* Hair, hems and ribbons: each joint is thrown forward by its own momentum, pulled back to its place, and kept out of her head. */
+    /* Some skirts only allow small steps. k: how much of a stride is left */
+    const STEPS = {run: 1, twirl: 1, cast: 1, cheer: 1, ta: 1, curtsy: 1, peace: 1, seal: 1, ouch: 1, dizzy: 1, float: 1, summon: 1, point: 1, reach: 1};
+    const hobble = (a, k) => [39, 42, 48, 51].forEach(i => { a[i] = 0.03 + (a[i] - 0.03) * k; a[i + 1] = -1 + (a[i + 1] + 1) * k; a[i + 2] *= k; });
     Doll.springs = function (me, dt, HITS) {
             const {q, w, scale: s, rig} = me, k = Math.min(dt, 0.05) * 60, wind = me.wind || [0, 0, 0], t = me.time;
             // most of her own running about is carried along; only some of it is left to stream out behind
@@ -169,7 +174,7 @@
     class Puppet {
         constructor(made) {
             const R = WL.R; Object.assign(this, {made, rig: made.rig, scale: made.scale || 1, pos: [0, 0, 0], yaw: 0, time: WL.rnd(10), layers: [], faceName: 'calm', faces: new Map(), hd: false, blink: WL.rnd(2, 4), gaze: 0, gazeIn: 2, cur: new Float32Array(F.size), a: new Float32Array(F.size), b: new Float32Array(F.size), lift: 0, flutter: 1, fresh: true, tilt: [0, 0]});
-            const n = this.rig.n; this.q = Array.from({length: n}, () => [0, 0, 0, 1]); this.w = Array.from({length: n}, () => [0, 0, 0]); this.bones = R.bones(MAX); this.gpu = R.mesh(made.mesh); this.things = [{mesh: this.gpu, bones: this.bones, texA: made.tex ? R.tex(made.tex, {mip: true, pre: true}) : null, texB: null, tint: [0, 0, 0, 0], magic: [0, 0, 0, 0], magicC: [1, 0.7, 0.85, 1]}];
+            const n = this.rig.n; this.q = Array.from({length: n}, () => [0, 0, 0, 1]); this.w = Array.from({length: n}, () => [0, 0, 0]); this.bones = R.bones(MAX); this.gpu = R.mesh(made.mesh); this.things = [{mesh: this.gpu, bones: this.bones, texA: made.tex ? R.tex(made.tex, {mip: true, pre: true}) : null, texB: null, tint: [0, 0, 0, 0], magic: [0, 0, 0, 0], magicC: [1, 0.7, 0.85, 1], drape: this.drape = new Float32Array(48)}];
             if (made.glass && made.glass.count) this.things.push({mesh: R.mesh(made.glass), bones: this.bones, glass: true, texA: this.things[0].texA, tint: [0, 0, 0, made.glassA || 0.35], magic: this.things[0].magic, magicC: this.things[0].magicC});
             this.play('idle', 0); this.setFace('calm'); this.pose(0);
         }
@@ -189,7 +194,7 @@
             this.pose(dt);
         }
         pose(dt) {
-            const L = this.layers; let first = true; for (let i = 0; i < L.length; i++) { const l = L[i]; l.t += dt; l.k = l.fade > 0 ? Math.min(1, l.k + dt / l.fade) : 1; flat(POSES[l.name](l.still ? l.at || 0 : this.time, typeof l.q === 'function' ? l.q(l.t) : l.q), this.a); if (first) { this.cur.set(this.a); first = false; } else { const k = WL.ease.io(l.k); for (let j = 0; j < F.size; j++) this.cur[j] += (this.a[j] - this.cur[j]) * k; } if (l.k >= 1 && i > 0) { L.splice(0, i); i = 0; } }
+            const L = this.layers; let first = true; for (let i = 0; i < L.length; i++) { const l = L[i]; l.t += dt; l.k = l.fade > 0 ? Math.min(1, l.k + dt / l.fade) : 1; flat(POSES[l.name](l.still ? l.at || 0 : this.time, typeof l.q === 'function' ? l.q(l.t) : l.q), this.a); if (this.made.stride && STEPS[l.name]) hobble(this.a, this.made.stride); if (first) { this.cur.set(this.a); first = false; } else { const k = WL.ease.io(l.k); for (let j = 0; j < F.size; j++) this.cur[j] += (this.a[j] - this.cur[j]) * k; } if (l.k >= 1 && i > 0) { L.splice(0, i); i = 0; } }
             const c = this.cur, q = this.q, w = this.w, bind = this.rig.bind, s = this.scale, at = i => [c[i], c[i + 1], c[i + 2]], eu = i => Q.euler(c[i], c[i + 1], c[i + 2]);
             const base = Q.mul(Q.euler(this.tilt[0], this.yaw, this.tilt[1]), eu(F.r)), off = (i, p, qq) => { const d = V.sub(bind[i], bind[p]); return V.mad(w[p], Q.rot(qq || q[p], d), s); };
             w[0] = V.add(this.pos, V.mul(Q.rot(base, V.add(bind[0], at(F.p))), s)); q[0] = Q.mul(base, eu(F.hips));
@@ -210,11 +215,23 @@
         springs(dt) {
             const {q, w, scale: s, rig} = this, legsHit = [];
             const ball = (b, p, r) => [V.mad(w[b], Q.rot(q[b], V.sub(p, rig.bind[b])), s), r * s];
-            const HITS = {head: [ball(4, [0, 1.275, -0.005], 0.205), ball(2, [0, 0.86, -0.0], 0.098), ball(2, [0.075, 0.925, 0], 0.05), ball(2, [-0.075, 0.925, 0], 0.05), ball(0, [0, 0.63, -0.0], 0.108)], back: [ball(2, [0, 0.85, 0], 0.092), ball(0, [0, 0.63, 0], 0.106)], legs: legsHit};
+            const HITS = {head: [ball(4, [0, 1.275, -0.005], 0.205), ball(2, [0, 0.86, -0.0], 0.098), ball(2, [0.075, 0.925, 0], 0.05), ball(2, [-0.075, 0.925, 0], 0.05), ball(0, [0, 0.63, -0.0], 0.108)].concat((this.made.bumps || []).map(b => ball(b[0], b[1], b[2]))), back: [ball(2, [0, 0.85, 0], 0.092), ball(0, [0, 0.63, 0], 0.106)].concat((this.made.bell || []).map(b => ball(0, [0, b[0], 0], b[1]))), legs: legsHit};
             // where the legs are, as the skirt sees them: points down each leg in hip space, with a radius
             { const iq = Q.inv(q[0]), pts = []; [[11, 12, 13], [14, 15, 16]].forEach(l => { const at = i => { const d = Q.rot(iq, V.sub(w[i], w[0])); return [d[0] / s, d[1] / s + rig.bind[0][1], d[2] / s]; }, a = at(l[0]), b = at(l[1]), e = at(l[2]); [[a, b, 0.55, 0.055], [a, b, 0.85, 0.05], [b, e, 0.1, 0.05], [b, e, 0.5, 0.048], [b, e, 0.95, 0.045], [b, e, 1.12, 0.075]].forEach(t => { const p = V.lerp(t[0], t[1], t[2]); pts.push([p[0], p[1], p[2], t[3]]); }); }); this.shanks = pts; }
             [[11, 12], [12, 13], [14, 15], [15, 16]].forEach(p => { for (let i = 0; i < 3; i++) legsHit.push([V.lerp(w[p[0]], w[p[1]], (i + 0.5) / 3), (p[0] === 11 || p[0] === 14 ? 0.066 : 0.05) * s]); });
-            Doll.springs(this, dt, HITS);
+            Doll.springs(this, dt, HITS); this.knees();
+        }
+        /* The strips lean out of the way of her legs; the cloth between them is the graphics card's job, and this tells it where the legs are: which way her hips face,
+         * then hip, knee, heel and toe, each with how thick it is. A leg that goes out under the hem has left, and mustn't drag the skirt along behind it. */
+        knees() {
+            const {q, w, scale: s, rig, drape: D} = this, iq = Q.inv(q[0]), big = this.made.boots || 0, at = v => { const p = Q.rot(iq, V.sub(v, w[0])); return [p[0] / s, p[1] / s, p[2] / s]; }, put = (i, p, r) => { D[i * 4] = p[0]; D[i * 4 + 1] = p[1]; D[i * 4 + 2] = p[2]; D[i * 4 + 3] = r; };
+            if (!this.strips) this.strips = rig.chains.filter(c => c.az !== undefined); put(0, w[0], s); [[1, 0, 0], [0, 1, 0], [0, 0, 1]].forEach((e, i) => put(1 + i, Q.rot(q[0], e), 0)); const S = this.strips, n = S.length; if (!n) return;
+            const low = this.made.hem === undefined ? 0 : S[0].pts[S[0].pts.length - 1][1] - this.made.hem, lines = S.map(c => [V.sub(c.pts[0], rig.bind[0]), ...c.cur.map(at)].map(p => [Math.hypot(p[0], p[2]), p[1]]));
+            [[11, 12, 13], [14, 15, 16]].forEach((l, k) => {
+                const P = [at(w[l[0]]), at(w[l[1]]), at(V.mad(w[l[2]], Q.rot(q[l[2]], [0, -0.022, -0.012]), s)), at(V.mad(w[l[2]], Q.rot(q[l[2]], [0, -0.04, 0.068]), s))];
+                for (let i = 1, out = false; i <= 24 && !out; i++) { const j = Math.min(2, Math.floor(i / 8 - 1e-6)), p = V.lerp(P[j], P[j + 1], i / 8 - j), r = Math.hypot(p[0], p[2]), az = Math.atan2(p[0], p[2]); let line = lines[0], best = 9; for (let c = 0; c < n; c++) { const g = Math.abs(WL.turn(az, S[c].az)); if (g < best) { best = g; line = lines[c]; } } const hem = line[line.length - 1][1] - low; let R = -1; if (p[1] < hem) out = true; else { for (let e = 1; e < line.length; e++) if (p[1] >= line[e][1]) { R = WL.lerp(line[e - 1][0], line[e][0], WL.sat((line[e - 1][1] - p[1]) / (line[e - 1][1] - line[e][1] || 1))); break; } if (R < 0) R = line[line.length - 1][0]; out = r > R; } if (out) { const f = WL.smooth(0.0, 0.13, p[1] - hem); for (let e = j + 1; e < 4; e++) P[e] = V.lerp(p, P[e], f); } }
+                put(4 + k * 4, P[0], 0.061); put(5 + k * 4, P[1], 0.052); put(6 + k * 4, P[2], 0.058 + big * 0.7); put(7 + k * 4, P[3], 0.05 + big * 0.4);
+            });
         }
         /* Wings aren't springy, they flap. The wardrobe registers {ids, side, axis, amp, speed}. */
         wings() { const f = this.made.wings; if (!f) return; const {q, w, scale: s, rig} = this; f.forEach(o => { const p = o.parent === undefined ? 17 : o.parent, a = (o.base || 0) + o.amp * Math.sin(this.time * o.speed * this.flutter + (o.off || 0)) + this.cur[F.wing] * (o.open || 0); q[o.id] = Q.mul(q[p], Q.axis(o.axis[0], o.axis[1], o.axis[2], a * o.side)); w[o.id] = V.mad(w[p], Q.rot(q[p], V.sub(rig.bind[o.id], rig.bind[p])), s); }); }

@@ -144,7 +144,7 @@
             if (!o.n) return; if (o.kind === 'foe') { P.set('uPartP', o.parts.P); P.set('uPartA', o.parts.A); P.set('uPartW', o.parts.W); }
             P.set('uTint', Z4); P.set('uMagic', Z4); P.set('uMagicC', ONE); bind('uTexA', o.tex || white); bind('uTexB', clear); gl.bindVertexArray(o.vao); gl.drawElementsInstanced(gl.TRIANGLES, o.mesh.n, o.mesh.type, 0, o.n); return;
         }
-        P.set('uModel', o.mat || I4); P.set('uTint', o.tint || Z4); P.set('uMagic', o.magic || Z4); P.set('uMagicC', o.magicC || ONE); bind('uTexA', o.texA || white); bind('uTexB', o.texB || clear); if (o.bones) bind('uBones', o.bones.t);
+        P.set('uModel', o.mat || I4); P.set('uTint', o.tint || Z4); P.set('uMagic', o.magic || Z4); P.set('uMagicC', o.magicC || ONE); bind('uTexA', o.texA || white); bind('uTexB', o.texB || clear); if (o.bones) bind('uBones', o.bones.t); if (o.drape) P.set('uDrape', o.drape);
         gl.bindVertexArray(o.mesh.vao); gl.drawElements(gl.TRIANGLES, o.mesh.n, o.mesh.type, 0);
     };
     const KINDS = ['thing', 'skin', 'inst', 'foe'], kindOf = o => o.herd ? o.kind : o.bones ? 'skin' : 'thing';

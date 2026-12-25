@@ -80,6 +80,8 @@
         tick(dt) { this.waters.forEach(w => { for (let i = 2; i < 32; i += 4) w.rip[i] = Math.max(0, w.rip[i] - dt * 0.9); }); if (this.live) this.live(dt); }
         /* halos round the lamps. [x, y, z, size, colour] */
         shine(x, z, k) { const F = WL.FX, S = WL.SPR.glow; for (const g of this.glows) if (Math.abs(g[0] - x) < 17 * k && g[2] - z < 11 * k && g[2] - z > -19 * k) F.sprite(S, g[0], g[1], g[2], g[3], 0, g[4], 0.62, 0.95); }
+        /* shafts of light, where the trees let some through. [x, z, size, colour, strength] */
+        beams(x, z, k, t) { const F = WL.FX, S = WL.SPR.ray; if (this.rays) for (const g of this.rays) if (Math.abs(g[0] - x) < 17 * k && g[1] - z < 13 * k && g[1] - z > -19 * k) { F.sprite(S, g[0], g[2] * 0.94, g[1], g[2], 0.08 * Math.sin(t * 0.3 + g[0]), g[3], g[4] * (0.75 + 0.25 * Math.sin(t * 0.7 + g[1])), 0.95); F.glow(g[0], g[1], g[2] * 0.75, g[3], g[4] * 0.6); } }
         /* join a scene */
         dress(scene) { const o = this.o; Object.assign(scene, {env: o.env, map: this.map, lamps: this.lamps, ground: this.groundArt, water: this.waters.length ? this.waters : null, leaves: this.leafArt || null, grass: this.grassArt, feet: this.feet, sky: o.sky || null}); scene.things = this.things.concat(this.herds, scene.actors || []); }
         /* something that moves about by itself: hand back the thing, change its mat whenever */
@@ -97,6 +99,12 @@
     /* How an afternoon goes. Every place keeps the same hours; who turns up is its own business.
      * who: nine rows of [kind, weight], from the first minute to the last. */
     const TIMES = [0, 30, 74, 126, 232, 326, 440, 515, 566], RATE = [1.7, 2.6, 3.6, 4.8, 6, 7.6, 9.6, 12, 15], CAP = [20, 36, 54, 74, 96, 124, 156, 186, 215];
+    /* where there is to go, in the order you'd hear about it, and what it takes to be shown the way. from: two of the cards from there, home first. any: this many home, from wherever you like. month: or just turn up at the right time of year */
+    WL.STAGE_IDS = ['park', 'school', 'clouds', 'hush', 'lane', 'globe']; WL.GATES = {school: {from: 'park'}, clouds: {from: 'school'}, hush: {any: 2}, lane: {any: 4, month: 9}, globe: {any: 6, month: 11}};
+    const brought = () => WL.CARD_IDS.filter(c => !WL.CARDS[c].start && WL.S.cards[c]).length, COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+    /* let her in everywhere she's earned, and say which of those are new */
+    WL.opened = () => { const S = WL.S; return WL.STAGE_IDS.filter(id => { const g = WL.GATES[id]; if (!g || S.stages[id]) return false; if (g.from ? WL.STAGES[g.from].spirits.filter(c => S.cards[c]).length < 2 && !(S.best[g.from] && S.best[g.from].won) : brought() < g.any && new Date().getMonth() !== g.month) return false; S.stages[id] = 1; return true; }); };
+    WL.gate = id => { const g = WL.GATES[id], left = g.any - brought(); return g.from ? `Seal two of the cards hiding in ${WL.STAGES[g.from].name} first.` : `Bring ${COUNT[g.any]} cards home first, from wherever you like. ${left < g.any ? `Only ${COUNT[left]} to go.` : ''}${g.month === undefined ? '' : ` Or come back in ${g.month === 9 ? 'October' : 'December'}.`}`; };
     WL.CALLS = [180, 390, 600]; /* when the cards turn up */
     WL.outing = o => { const L = TIMES.map((t, i) => ({t, wave: {rate: RATE[i], cap: CAP[i], who: o.who[i]}})), at = (t, f) => L.push({t, do: f}); at(98, r => r.lantern()); at(143, r => r.elite(o.elite[0])); at(WL.CALLS[0], r => WL.Spirits.call(r, 0)); at(256, r => r.parade()); at(286, r => r.lantern()); at(314, r => r.ringOf(o.ring[0], 26, 8.5)); at(340, r => r.elite(o.elite[1])); at(WL.CALLS[1], r => WL.Spirits.call(r, 1)); at(462, r => r.lantern()); at(480, r => r.elite(o.elite[2])); at(500, r => r.flock(o.flock, 30)); at(541, r => r.ringOf(o.ring[1], 44, 9)); at(560, r => r.parade()); at(WL.CALLS[2], r => WL.Spirits.call(r, 2, true)); return L; };
 })();

@@ -86,6 +86,21 @@ uniform mat4 uModel;
 #ifdef SKIN
 uniform sampler2D uBones;
 mat3x4 boneAt(uint b) { int x = int(b) * 3; return mat3x4(texelFetch(uBones, ivec2(x, 0), 0), texelFetch(uBones, ivec2(x + 1, 0), 0), texelFetch(uBones, ivec2(x + 2, 0), 0)); }
+/* skirts go round legs. uDrape: her hips (place and size, then three directions), then hip, knee, ankle and toe, twice */
+uniform vec4 uDrape[12];
+/* how far out in direction o a length of leg from a to b would push cloth hanging at this height. It gives a bit to either side, like a tent over a pole;
+ * above the leg it comes back in quickly, and below it the cloth simply hangs from wherever it was pushed to */
+float shove(float y, vec2 o, vec4 a, vec4 b) {
+    vec3 d = b.xyz - a.xyz; vec2 s = vec2(o.y, -o.x); float A = dot(a.xz, o), dA = dot(d.xz, o), la = dot(a.xz, s), ld = dot(d.xz, s), ya = a.y - y, R = max(a.w, b.w), wl = 1.0 / (4.6 * R), wy = 1.0 / (1.5 * R), ws = 0.35, e = -1.0;
+    float t = clamp((dA - 2.0 * (wl * la * ld + wy * ya * d.y)) / (2.0 * (wl * ld * ld + wy * d.y * d.y) + 1e-5), 0.0, 1.0), l = la + t * ld, h = ya + t * d.y; e = A + t * dA + mix(a.w, b.w, t) - wl * l * l - wy * h * h;
+    t = clamp((dA - 2.0 * (wl * la * ld + ws * ya * d.y)) / (2.0 * (wl * ld * ld + ws * d.y * d.y) + 1e-5), 0.0, 1.0);
+    for (int i = 0; i < 2; i++) { l = la + t * ld; h = ya + t * d.y; if (h > 0.0) e = max(e, A + t * dA + mix(a.w, b.w, t) - wl * l * l - ws * h * h); t = d.y > 0.0 ? 1.0 : 0.0; }
+    return e;
+}
+float drape(vec2 o, float y, float r) {
+    float e = -1.0; for (int i = 4; i < 12; i += 4) for (int j = 0; j < 3; j++) e = max(e, shove(y, o, uDrape[i + j], uDrape[i + j + 1]));
+    float x = e - r, w = 0.02; return (x > w ? x : x < -w ? 0.0 : (x + w) * (x + w) / (4.0 * w)) * smoothstep(0.105, 0.045, y);
+}
 #endif
 #if defined(FOE) || defined(INST)
 layout(location=9) in vec4 iPos;  // xyz, yaw
@@ -105,6 +120,13 @@ void main() {
     mat3x4 m = boneAt(aBone.x) * aWgt.x; if (aWgt.y > 0.0) m += boneAt(aBone.y) * aWgt.y; if (aWgt.z > 0.0) m += boneAt(aBone.z) * aWgt.z; if (aWgt.w > 0.0) m += boneAt(aBone.w) * aWgt.w;
     m = m * (1.0 / dot(aWgt, vec4(1.0))); // weights are bytes and don't quite add up; far from the origin that matters
     p = vec4(p, 1.0) * m; n = vec4(n, 0.0) * m; l = vec4(l, 0.0) * m; t = vec4(t, 0.0) * m;
+    if (aMat.w > 0u) { // cloth below the waist: how far this bit stands off the innermost layer, so they all move out together
+        vec3 q = p - uDrape[0].xyz, X = uDrape[1].xyz, Y = uDrape[2].xyz, Z = uDrape[3].xyz; float s = uDrape[0].w; vec3 h = vec3(dot(q, X), dot(q, Y), dot(q, Z)) / s; float r = max(length(h.xz), 1e-3), k = r - float(aMat.w - 1u) * 0.001; vec2 o = h.xz / r; float D = drape(o, h.y, k) * smoothstep(0.249, 0.17, r - k);
+        if (D > 0.0) {
+            vec2 e = vec2(o.x + o.y * 0.05, o.y - o.x * 0.05); float Da = (drape(normalize(e), h.y, k) - D) / (0.05 * r), Dy = (drape(o, h.y + 0.012, k) - D) / 0.012; vec3 O = X * o.x + Z * o.y, side = X * o.y - Z * o.x, up = Y; float sg = dot(n, O) < 0.0 ? -1.0 : 1.0; vec3 lean = side * clamp(Da, -2.5, 2.5) + up * clamp(Dy, -2.5, 2.5); n = normalize(n - sg * lean); l = normalize(l - (dot(l, O) < 0.0 ? -1.0 : 1.0) * lean + 1e-5);
+            p += (O * D + Y * D * 0.24 * smoothstep(0.1, -0.35, h.y) + n * sg * (min(r - k, 0.06) * 0.7 - (sg < 0.0 ? 0.003 : 0.0)) * smoothstep(0.0, 0.05, D)) * s; // layers fan out a little whichever way the cloth now faces, and it doesn't stretch much, so the hem comes up
+        }
+    }
     p = (uModel * vec4(p, 1.0)).xyz; n = mat3(uModel) * n; l = mat3(uModel) * l; t = mat3(uModel) * t;
 #endif
 #ifdef FOE
@@ -283,6 +305,7 @@ void main() {
     if (k == 0) { float i = vS.w; vec2 o = vec2(mod(i, 2.0), floor(i / 2.0)) * 0.5; a = texture(uCircles, (vQ * 0.5 + 0.5) * 0.496 + 0.002 + o).r; if (vM.x < 1.0) { float an = atan(vQ.x, -vQ.y) / 6.2832 + 0.5; a *= smoothstep(vM.x + 0.004, vM.x - 0.004, an); } }
     else if (k == 1) { a = 1.0 - smoothstep(0.0, 1.0, r); a = a * a * (3.0 - 2.0 * a); }
     else if (k == 5) { a = smoothstep(vM.y, mix(vM.y, 1.0, 0.75), r) * (1.0 - smoothstep(0.94, 1.0, r)); a = max(a * 0.75, smoothstep(0.86, 0.9, r) * (1.0 - smoothstep(0.93, 0.965, r))); c = mix(c, vec3(1.0), smoothstep(0.86, 0.9, r) * 0.45); }
+    else if (k == 6) { float an = abs(atan(vQ.x, vQ.y)), s = 1.0 - smoothstep(vM.y - 0.03, vM.y + 0.01, an); a = max(0.8 * s * mix(1.0, 1.0 - r, vM.x) * (1.0 - smoothstep(0.96, 1.0, r)), s * smoothstep(0.93, 0.955, r) * (1.0 - smoothstep(0.975, 1.0, r)) * (1.0 - vM.x)); }
     else {
         float d, along = 0.0, px = 1.0;
         if (k == 2) { d = r; px = vS.x; along = r; if (vM.y > 0.0) { d = max(d, 1.0 + vM.y - r); along = (r - vM.y) / (1.0 - vM.y); } }
@@ -307,7 +330,7 @@ void main() {
     else if (iM.w < 0.0) { p = iP.xyz + (R * (q.x + iV.x) + U * (q.y + iV.y)) * iP.w; }
     else { q.x *= mix(1.0, cos(iV.w), step(0.001, abs(iV.w))); p = iP.xyz + (R * q.x + U * q.y) * iP.w; }
     if (uHero.w < 0.0 && dot(iP.xyz - uEye.xyz, uFwd.xyz) < uHeroS.z - 1.5) p = vec3(0.0, -999.0, 0.0); // and no petals on the lens
-    vUV = (aQ * vec2(0.5, -0.5) + 0.5) * 0.125 * 0.97 + 0.0019 + vec2(mod(iM.y, 8.0), floor(iM.y / 8.0)) * 0.125; vC = iC; vAdd = iM.z; vW = p; gl_Position = uVP * vec4(p, 1.0);
+    vUV = ((aQ * vec2(0.5, -0.5) + 0.5) * 0.97 + 0.0152 + vec2(mod(iM.y, 8.0), floor(iM.y / 8.0))) / vec2(8.0, 12.0); vC = iC; vAdd = iM.z; vW = p; gl_Position = uVP * vec4(p, 1.0);
 }`, HEAD + `
 in vec2 vUV; in vec4 vC; flat in float vAdd; in vec3 vW; uniform sampler2D uAtlas; out vec4 oC;
 void main() { vec4 t = texture(uAtlas, vUV); float a = t.a * vC.a; if (a < 0.003) discard; vec3 c = mix(vC.rgb * t.r, vec3(1.0), t.g * 0.9) ; oC = vec4(c * a, a * (1.0 - vAdd)); }`];

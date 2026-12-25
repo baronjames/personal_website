@@ -117,7 +117,8 @@
         bond: {}, met: {}, unions: {}, foes: {}, wishes: [], stickers: {}, seen: {}, diary: {}, stages: {park: 1},
         look: {costume: 'classic', colour: 0, hair: 'auto', hairCol: 'auto', ribbon: 'auto', deco: 'auto', hat: 'auto', wings: 'auto', wand: 'auto', shoes: 'auto', trail: 'auto', eyes: 'auto'}, colours: {}, first: 'blossom', granted: 0,
         owned: {academy: 1, classic: 1}, parts: {}, charms: {}, pet: {path: 'none', lv: {}, xp: 0, love: 0, wear: 'none', owned: {none: 1}, fed: 0, day: 0},
-        room: {paper: 'rose', rug: 'cloud', bed: 'gingham', owned: {}}, photos: [], told: {}, led: {}, grades: [0, 0, 0, 0], sulks: {}, guest: '',
+        keeps: {}, sets: {}, element: '',
+        room: {paper: 'rose', rug: 'cloud', bed: 'gingham', owned: {}}, photos: [], pins: null, told: {}, led: {}, grades: [0, 0, 0, 0], sulks: {}, guest: '',
         opts: {music: 0.7, sfx: 0.8, diff: 'sparkle', fx: gentle ? 0.7 : 1, shake: gentle ? 0.2 : 1, zoom: 1, aim: true, numbers: true, scenes: true, quality: 'auto', map: 'small', pointer: 'wand'}
     });
     const blend = (a, b) => { for (const k in b) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') blend(a[k], b[k]); else if (b[k] !== undefined) a[k] = b[k]; } return a; };
@@ -135,11 +136,13 @@
         }
         return !!raw;
     };
+    /* let the oldest photograph go. Not one that's been chosen for the wall, unless they all have */
+    WL.spare = () => { const S = WL.S, i = S.photos.findIndex(p => !S.pins || !S.pins.includes(p.at)), p = S.photos.splice(Math.max(0, i), 1)[0]; if (S.pins) S.pins = S.pins.filter(a => a !== p.at); };
     WL.keep = () => {
         if (WL.noSave) return;
         try { localStorage.setItem(KEY, JSON.stringify(WL.S)); } catch (e) {
             // photographs are the heaviest thing in here, so they go first
-            if (WL.S.photos.length > 1) { WL.S.photos.shift(); return WL.keep(); }
+            if (WL.S.photos.length > 1) { WL.spare(); return WL.keep(); }
             if (!moaned) { moaned = true; WL.emit('nosave'); }
         }
     };

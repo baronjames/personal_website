@@ -13,6 +13,7 @@
         if (c === 'Escape' || c === 'KeyP') { if (!e.repeat) WL.emit('back', c); e.preventDefault(); return; }
         if (c === 'KeyM') { if (!e.repeat) WL.emit('map'); return; }
         if (playing) { if (MOVE[c] || TWIRL.includes(c) || WISH.includes(c)) { if (!e.repeat) tapped.add(c); down.add(c); e.preventDefault(); } return; }
+        if (c === 'KeyQ' || c === 'KeyE') { WL.emit('turn', c === 'KeyQ' ? -0.785 : 0.785); return; }
         if (MOVE[c]) { const m = MOVE[c]; WL.emit('nav', m); e.preventDefault(); } else if (/^(Digit|Numpad)[1-9]$/.test(c)) WL.emit('digit', +c.slice(-1)); else if (c === 'Space' || c === 'Enter') { if (document.activeElement === document.body || !document.activeElement) { WL.emit('nav', [0, 0]); e.preventDefault(); } }
     });
     addEventListener('keyup', e => down.delete(e.code)); addEventListener('blur', () => { down.clear(); mouse = null; stick = null; show(); WL.emit('blur'); });
@@ -21,7 +22,7 @@
     addEventListener('pointerdown', e => { if (e.pointerType === 'touch') use('touch'); }, true);
     const view = document.getElementById('view');
     if (view) {
-        view.addEventListener('contextmenu', e => e.preventDefault());
+        view.addEventListener('contextmenu', e => e.preventDefault()); /* a tap on the room mustn't go on to press something on the page it opens */ view.addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); }, {passive: false});
         view.addEventListener('pointerdown', e => {
             if (e.pointerType === 'touch') { use('touch'); if (playing && !stick) { stick = {id: e.pointerId, x0: e.clientX, y0: e.clientY, dx: 0, dy: 0}; show(); } } else { use('keys'); if (playing) { if (e.button === 2) tapped.add('Space'); else mouse = {x: e.clientX, y: e.clientY}; } } if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); WL.emit('poke', e);
         });
