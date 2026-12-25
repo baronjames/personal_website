@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+    <meta name="theme-color" content="#d9cdb2">
+    <title>The man who planted trees</title>
+    <meta name="description" content="A bare valley, forty acorns, and the rest of your life. A quiet game about one long job.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23e2d6bb'/%3E%3Cpath d='M16 29c-5-3-7.500-7-7.500-13h15c0 6-2.500 10-7.500 13z' fill='%23a9793f'/%3E%3Cpath d='M6.500 16c0-6 4-9 9.500-9s9.500 3 9.500 9z' fill='%235d4c36'/%3E%3Cpath d='M16 7c0-2 .6-3.500 2-5' stroke='%235d4c36' stroke-width='2.200' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;1,400&family=Alegreya+SC:wght@400;500&family=La+Belle+Aurore&display=swap">
+    <link rel="stylesheet" href="css/trees.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="A hillside, painted. Click to walk about on it."></canvas>
+<div id="hud" hidden></div>
+<div id="plan" class="off" role="region" aria-label="What he has in mind" aria-live="polite"></div>
+<div id="tip" aria-hidden="true"></div>
+<div id="ear" aria-hidden="true"></div>
+<div id="slips" aria-live="polite"></div>
+<div id="survey" hidden></div>
+<div id="subs" aria-live="polite"></div>
+<div id="flash" aria-hidden="true"></div>
+<div id="ui"></div>
+<div id="boot">
+    <svg viewBox="0 0 86 86" aria-hidden="true"><g fill="none" stroke="#2b241c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M43 74c-13-8-19-18-19-32h38c0 14-6 24-19 32z"/><path d="M18 42c0-15 10-23 25-23s25 8 25 23c0 2-50 2-50 0z"/><path d="M43 19c0-5 1-9 5-13"/><path d="M26 34l5 4M35 28l6 6M47 27l6 6M58 33l4 4M24 40l4 2M39 38l5 4M52 38l5 4"/></g></svg>
+    <p id="boot-say">Finding the key…</p>
+    <div class="bar"><i id="boot-bar"></i></div>
+</div>
+<noscript><div class="noscript">This needs JavaScript, and about forty years.</div></noscript>
+<!-- plain scripts, in order. Nothing to build, nothing to install -->
+<script src="js/core.js"></script>
+<script src="js/land.js"></script>
+<script src="js/species.js"></script>
+<script src="js/words.js"></script>
+<script src="js/ecology.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/works.js"></script>
+<script src="js/people.js"></script>
+<script src="js/mesh.js"></script>
+<script src="js/paint.js"></script>
+<script src="js/shaders.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/view.js"></script>
+<script src="js/figures.js"></script>
+<script src="js/props.js"></script>
+<script src="js/scenery.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/play.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/screens.js"></script>
+<script src="js/market.js"></script>
+<script src="js/book.js"></script>
+<script src="js/visit.js"></script>
+<script src="js/front.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+/* Paper, glue and ribbon: the small things every page of the diary is made from. */
+(function () {
+    'use strict';
+    const WL = window.WL, UI = WL.UI = {}, $ = id => document.getElementById(id), root = $('ui');
+    /* h('div.page', {onclick}, child, ...) */
+    const attr = (e, c) => { for (const k in c) { const v = c[k]; if (v === undefined || v === null || v === false) continue; if (k === 'style') { if (typeof v === 'string') e.style.cssText = v; else for (const s in v) s.startsWith('--') ? e.style.setProperty(s, v[s]) : e.style[s] = v[s]; } else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v); } };
+    /* put things in things. Lists are fine, blanks are ignored */
+    const add = UI.add = (e, ...rest) => { rest.forEach(c => { if (c === null || c === undefined || c === false) return; if (Array.isArray(c)) add(e, ...c); else if (c instanceof Node) e.appendChild(c); else if (typeof c === 'object') attr(e, c); else e.appendChild(document.createTextNode(String(c))); }); return e; };
+    const h = UI.h = (sel, ...rest) => { const [tag, ...cls] = sel.split('.'), e = document.createElement(tag || 'div'); if (cls.length) e.className = cls.join(' '); if (tag === 'button') e.type = 'button'; return add(e, ...rest); };
+    const snd = (k, o) => WL.Snd.play(k, o);
+
+    /* ---------------------------------------------------------------- little drawings, as css */
+    const svg = (box, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${body}</svg>`)}")`, STAR = 'M12 1.8l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6l-6.3 3.6 1.5-7.1L1.8 9.2 9 8.4z', HEART = 'M12 21C5 15.5 2 12 2 8.2 2 5 4.3 3 7 3c2 0 3.8 1.1 5 3 1.2-1.9 3-3 5-3 2.7 0 5 2 5 5.2 0 3.8-3 7.3-10 12.8z';
+    const VARS = {
+        star: svg('0 0 24 24', `<path d="${STAR}" fill="#ffe27a" stroke="#d9902f" stroke-width="1.6" stroke-linejoin="round"/>`), pip0: svg('0 0 24 24', `<path d="${HEART}" fill="#fff" stroke="#e3b3c8" stroke-width="2"/>`), pip1: svg('0 0 24 24', `<path d="${HEART}" fill="#ff7fa8" stroke="#d94a7f" stroke-width="1.8"/><ellipse cx="7.5" cy="7.5" rx="2.3" ry="1.5" fill="#fff" opacity=".85" transform="rotate(-35 7.5 7.5)"/>`),
+        heart0: svg('0 0 24 23', `<path d="${HEART}" fill="#5a2f66" fill-opacity=".72" stroke="#ffe9ae" stroke-width="1.7"/>`), heart1: svg('0 0 24 23', `<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#ff9fc0"/><stop offset="1" stop-color="#f0447f"/></linearGradient></defs><path d="${HEART}" fill="url(#g)" stroke="#ffe9ae" stroke-width="1.7"/><ellipse cx="7.3" cy="7.4" rx="2.6" ry="1.6" fill="#fff" opacity=".9" transform="rotate(-35 7.3 7.4)"/>`),
+        badge: svg('0 0 66 66', '<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#ffb3d2"/><stop offset="1" stop-color="#e8568c"/></linearGradient></defs><path d="M33 3l8.8 17.2 19.2 2.9-13.8 13.7 3.1 19.2L33 47.2 15.7 56l3.1-19.2L5 23.1l19.2-2.9z" fill="url(#g)" stroke="#ffe9ae" stroke-width="3.5" stroke-linejoin="round"/><path d="M33 3l8.8 17.2 19.2 2.9-13.8 13.7 3.1 19.2L33 47.2 15.7 56l3.1-19.2L5 23.1l19.2-2.9z" fill="none" stroke="#c9862f" stroke-width="1.2" stroke-linejoin="round"/>'),
+        corner: svg('0 0 58 58', '<g fill="none" stroke="#d99a34" stroke-width="2.6" stroke-linecap="round"><path d="M7 51V22C7 13 13 7 22 7h29"/><path d="M13 44c0-12 3-17 10-17 6 0 8 6 4 9-3 2-6-1-5-4"/><path d="M44 13c-12 0-17 3-17 10 0 6 6 8 9 4 2-3-1-6-4-5"/></g><circle cx="13" cy="13" r="6.5" fill="#ff9fc2" stroke="#d99a34" stroke-width="2.2"/><circle cx="11" cy="11" r="1.9" fill="#fff"/><circle cx="51" cy="7" r="2.6" fill="#e8b14d"/><circle cx="7" cy="51" r="2.6" fill="#e8b14d"/>'),
+        ptr: svg('0 0 46 46', '<path d="M23 1c5 7 13 12 13 22a13 13 0 0 1-26 0C10 13 18 8 23 1z" fill="#fff6e6" stroke="#e2aa48" stroke-width="2.6"/>'), swirl: svg('0 0 24 24', '<path d="M12 12c0-2 3-2 3 .5 0 3.5-6.5 3.5-6.5-1C8.5 6.5 18 6 18 12.5 18 19 5 19.5 4.5 11" fill="none" stroke="#e8568c" stroke-width="2.6" stroke-linecap="round"/><path d="M4.5 11L2 14M4.5 11l3 2.4" stroke="#e8568c" stroke-width="2.4" stroke-linecap="round"/>'),
+        wish0: svg('0 0 92 92', '<path d="M46 6l12 25.5 28 3.5-20.5 19.3 5.2 27.7L46 68.3 21.3 82l5.2-27.7L6 35l28-3.5z" fill="#4a2a66" fill-opacity=".72" stroke="#ffe9ae" stroke-width="4" stroke-linejoin="round"/>'), wish1: svg('0 0 92 92', '<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffd45e"/><stop offset="1" stop-color="#ff9f7a"/></linearGradient></defs><path d="M46 6l12 25.5 28 3.5-20.5 19.3 5.2 27.7L46 68.3 21.3 82l5.2-27.7L6 35l28-3.5z" fill="url(#g)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><ellipse cx="36" cy="34" rx="8" ry="4.5" fill="#fff" opacity=".9" transform="rotate(-30 36 34)"/>')
+    };
+    UI.dress = () => { for (const k in VARS) document.documentElement.style.setProperty('--' + k, VARS[k]); };
+
+    /* sprites from the paint box, for backgrounds */
+    const icons = {}; UI.icon = (name, col, size) => { const k = name + col + (size || 64); return icons[k] || (icons[k] = `url(${WL.Paint.icon(name, size || 64, col).toDataURL()})`); };
+    UI.mark = (name, col) => { const k = 'mark' + name + col; return icons[k] || (icons[k] = `url(${WL.Paint.mark(name, 96, col).toDataURL()})`); };
+    UI.ic = (name, col, o) => h('i.ic', Object.assign({style: {backgroundImage: UI.icon(name, col)}}, o)); UI.candy = (n, o) => h('span.candy', o, UI.ic('candy', '#ffb3d4'), h('span.num', n.toLocaleString('en-AU')));
+    const urls = new Map(); UI.url = canvas => { if (!urls.has(canvas)) urls.set(canvas, `url(${canvas.toDataURL('image/png')})`); return urls.get(canvas); };
+    UI.copy = c => { const q = WL.Paint.canvas(c.width, c.height); q.getContext('2d').drawImage(c, 0, 0); return q; };
+
+    /* ---------------------------------------------------------------- buttons and pages */
+    UI.btn = (label, f, o) => { o = o || {}; const b = h('button.btn' + (o.cls ? '.' + o.cls.split(' ').join('.') : ''), {onclick: e => { if (b.disabled) return; snd(o.snd || 'click'); f(e); }, onpointerenter: () => snd('hover'), disabled: o.disabled, title: o.title, 'data-k': o.k}, o.icon ? UI.ic(o.icon, o.iconCol || '#fff') : null, h('span', label), o.key ? h('span.key', o.key) : null); return b; };
+    UI.page = (cls, ...kids) => h('div.page' + (cls ? '.' + cls.split(' ').join('.') : ''), h('i.c1'), h('i.c2'), h('i.c3'), h('i.c4'), kids); UI.close = f => h('button.x', {onclick: () => { snd('back'); f(); }, 'aria-label': 'Close'}, '✕'); UI.pips = (n, of) => h('span.pips', Array.from({length: of}, (_, i) => h('i' + (i < n ? '.on' : ''))));
+    UI.tog = (on, f, label) => { const b = h('button.tog' + (on ? '.on' : ''), {role: 'switch', 'aria-checked': on, 'aria-label': label, onclick: () => { on = !on; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); snd('click'); f(on); }}); return b; }; UI.seg = (list, cur, f) => { const w = h('div.seg'); list.forEach(q => { const b = h('button' + (q[0] === cur ? '.on' : ''), {title: q[2], onclick: () => { [...w.children].forEach(c => c.classList.remove('on')); b.classList.add('on'); snd('click'); f(q[0]); }}, q[1]); w.appendChild(b); }); return w; };
+    UI.range = (v, f, label) => h('input', {type: 'range', min: 0, max: 100, value: Math.round(v * 100), 'aria-label': label, oninput: e => f(e.target.value / 100)});
+
+    /* ---------------------------------------------------------------- money: what you have, what this costs, what that leaves */
+    const au = n => Math.round(n).toLocaleString('en-AU');
+    /* a button with a price on it. If you can't afford it, it says how far off you are, and can still be reached and read */
+    UI.price = (cost, f, o) => {
+        o = o || {}; const gap = cost - WL.S.candy, short = gap > 0, b = UI.btn([o.label ? h('span.verb', o.label) : null, UI.candy(cost)], () => short ? WL.emit('short') : f(), {cls: 'small price' + (short ? ' no' : ''), snd: short ? 'nope' : 'hover'});
+        b.dataset.cost = cost; if (o.k) b.dataset.k = o.k; if (short) b.setAttribute('aria-disabled', 'true'); b.setAttribute('aria-label', `${o.say || o.label || 'Buy'}, ${au(cost)} star candy${short ? `, ${au(gap)} more needed` : ''}`); return h('div.pay', b, short ? h('small', `${au(gap)} to go`) : null);
+    };
+    /* the till sits at the top of anywhere that sells things, and does the sum for whatever you're pointing at */
+    UI.till = page => {
+        const el = h('div.till'); let shown = WL.S.candy, pin = null, over = null, raf = 0;
+        const draw = () => { const have = WL.S.candy, c = pin !== null ? pin : over; el.className = 'till' + (c === null ? '' : c > have ? ' short' : ' sum'); el.textContent = ''; add(el, UI.candy(shown), c === null ? h('span', have ? 'star candy to spend' : 'star candy. Adventures pay in it') : c > have ? h('span', ' of ', h('b', au(c)), `, so ${au(c - have)} to go`) : [h('b', ' − ' + au(c)), h('span', ' = ', h('b', au(have - c)), ' left')]); };
+        const count = () => { const d = WL.S.candy - shown; shown += Math.abs(d) < 3 ? d : Math.round(d * 0.24); draw(); if (d) raf = requestAnimationFrame(count); }, look = t => { const v = t ? +t.dataset.cost : null; if (v !== over) { over = v; draw(); } };
+        const paid = WL.on('purse', n => { cancelAnimationFrame(raf); if (n < 0) { const i = h('i.gone', '− ' + au(-n)); el.parentNode && el.parentNode.appendChild(i); i.style.top = el.offsetTop + 'px'; setTimeout(() => i.remove(), 900); } count(); }), shy = WL.on('short', () => el.animate([0, -7, 6, -4, 3, 0].map(x => ({transform: `translateX(${x}px)`})), 320));
+        page.addEventListener('pointerover', e => look(e.target.closest('[data-cost]'))); page.addEventListener('pointerleave', () => look(null)); page.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) look(e.target.closest('[data-cost]')); }); draw();
+        /* after the page is redrawn under a still mouse, see what it's resting on now */
+        return {el, pin: c => { pin = c; draw(); }, fresh: () => { over = null; draw(); setTimeout(() => look([...page.querySelectorAll('[data-cost]')].find(b => b.matches(':hover, :focus-visible'))), 90); }, free: () => { cancelAnimationFrame(raf); WL.off('purse', paid); WL.off('short', shy); }};
+    };
+    /* redraw a page without losing anybody's place: same scroll, same button. Buttons are known by data-k */
+    UI.redo = (el, f) => { const a = document.activeElement, k = el.contains(a) ? a.dataset.k : null, ring = k && a.matches(':focus-visible'), S = ['.scroll', '.tabs'], at = S.map(s => { const q = el.querySelector(s); return q ? [q.scrollLeft, q.scrollTop] : [0, 0]; }); f(); S.forEach((s, i) => { const q = el.querySelector(s); if (q) { q.scrollLeft = at[i][0]; q.scrollTop = at[i][1]; } }); if (!k) return; const b = el.querySelector(`[data-k="${k}"]`); if (b) b.focus({preventScroll: true, focusVisible: !!ring}); else if (WL.Input.device === 'pad') UI.focusFirst(); };
+
+    /* ---------------------------------------------------------------- one sheet on top of another. back: what Escape does */
+    const stack = []; UI.top = () => stack[stack.length - 1]; UI.open = (el, o) => { const q = Object.assign({el}, o); stack.push(q); root.appendChild(el); if (o && o.focus !== false && (WL.Input.device !== 'touch')) setTimeout(() => { if (UI.top() === q && WL.Input.device === 'pad') UI.focusFirst(); }, 40); WL.Input.playing(false); return q; };
+    UI.shut = q => { const i = q ? stack.indexOf(q) : stack.length - 1; if (i < 0) return; const [s] = stack.splice(i, 1); s.el.remove(); if (s.gone) s.gone(); }; UI.clear = () => { while (stack.length) UI.shut(); root.textContent = ''; }; UI.any = () => stack.length > 0;
+    WL.on('back', k => { const t = UI.top(); if (t && t.back) { t.back(k); } else if (!t) WL.emit('pause'); });
+    /* arrows and sticks walk between whatever can be pressed, by where it is on the page */
+    const reach = () => { const t = UI.top(); return t ? [...t.el.querySelectorAll('button:not(:disabled), input, a[href]')].filter(b => b.offsetParent !== null && getComputedStyle(b).visibility !== 'hidden') : []; }; UI.focusFirst = () => { const l = reach(), a = l.find(b => b.dataset.first) || l[0]; if (a) a.focus({focusVisible: true}); };
+    WL.on('nav', d => { const l = reach(); if (!l.length) return; const cur = document.activeElement; if (!l.includes(cur) || (!d[0] && !d[1])) { if (!l.includes(cur)) UI.focusFirst(); return; } if (cur.type === 'range' && d[0]) { cur.value = +cur.value + d[0] * 5; cur.dispatchEvent(new Event('input')); return; } const a = cur.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2; let best = null, bs = 1e9; l.forEach(b => { if (b === cur) return; const r = b.getBoundingClientRect(), dx = r.left + r.width / 2 - ax, dy = r.top + r.height / 2 - ay, along = dx * d[0] + dy * d[1], off = Math.abs(dx * d[1]) + Math.abs(dy * d[0]); if (along < 4) return; const s = along + off * 2.4; if (s < bs) { bs = s; best = b; } }); if (best) { best.focus({focusVisible: true}); best.scrollIntoView({block: 'nearest'}); snd('hover'); } });
+
+    UI.ask = (title, text, list) => new Promise(done => { const fin = v => { UI.shut(q); done(v); }; const el = h('div.veil', UI.page('ask', h('h2', title), text ? h('p', text) : null, h('div.btns', list.map((b, i) => { const e = UI.btn(b.label, () => fin(b.v), {cls: b.cls || (i ? 'soft' : '')}); if (!i) e.dataset.first = 1; return e; })))); const q = UI.open(el, {back: () => fin(list[list.length - 1].v)}); });
+    UI.toast = (icon, col, title, text, s) => { const t = h('div.toast', h('i', {style: {backgroundImage: UI.icon(icon, col)}}), h('div', h('b', title), text)); $('toasts').appendChild(t); while ($('toasts').children.length > 4) $('toasts').firstChild.remove(); snd('sticker'); setTimeout(() => { t.classList.add('bye'); setTimeout(() => t.remove(), 450); }, (s || 4.6) * 1000); };
+    /* the line across the bottom of a cutscene */
+    let sub = null; UI.sub = s => { const e = $('subs'); e.textContent = ''; clearTimeout(sub); if (s) { e.appendChild(h('p', s)); } }; WL.on('chant', UI.sub);
+
+    /* faces for the talkers */
+    UI.faces = {pet: {}, me: {}}; UI.petFaces = o => { UI.faces.pet = WL.Art.petFace(o, ['happy', 'worry', 'wow', 'smug', 'joy', 'sleep', 'alert'], 184); }; UI.say = (key, vars) => { const L = WL.LINES[key]; return L ? WL.pick(L) : ''; };
+    UI.moodOf = {low: 'worry', lose: 'worry', elitecome: 'alert', swarm: 'alert', spirit: 'alert', levelup: 'joy', granted: 'joy', sealed: 'joy', win: 'joy', union: 'joy', parade: 'wow', dug: 'wow', gift: 'wow', letter: 'wow', saved: 'worry', wings: 'wow', purr: 'smug', magnet: 'wow', magnetcome: 'alert', drops: 'happy'};
+    UI.mins = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+})();
