@@ -126,8 +126,8 @@
         }
         /* bushes for the painter: he doesn't count them, but he can see them */
         bushes(o) {
-            const r = VALE.rng(99), {land, scrub, shade} = this, K = VALE.SPECIES; let n = 0; const put = (kind, x, z, h, l) => { if (n >= o.max) return; o.x[n] = x; o.z[n] = z; o.y[n] = land.height(x, z); o.h[n] = h; o.r[n] = h * K[kind].wide; o.sp[n] = K[kind].id; o.st[n] = 2; o.hp[n] = 230; o.luck[n] = l; n++; };
-            for (let i = 0; i < G; i++) { const a = r(), b = r(), c = r(), d = r(), s = scrub[i]; if (s < 0.12 || a > s * 0.86) continue; const x = land.cx(i) + (b - 0.5) * 3.8, z = land.cz(i) + (c - 0.5) * 3.8; if (this.keepOff && this.keepOff(x, z)) continue; const w = land.wet[i], dry = land.soil[i] < 26 || w < 0.26; put(shade[i] > 0.5 || w > 0.5 ? 'bramble' : dry ? (d < 0.55 ? 'lavender' : d < 0.8 ? 'juniper' : 'box') : d < 0.5 ? 'broom' : d < 0.75 ? 'bramble' : 'box', x, z, (dry && d < 0.55 ? 0.42 : 0.7 + d * 0.5) * (0.6 + s * 0.7), (a * 7.7) % 1); } o.n = n; return o;
+            const r = VALE.rng(99), {land, scrub, shade} = this, K = VALE.SPECIES; let n = 0; const put = (kind, x, z, h, l, c) => { if (n >= o.max) return; o.id[n] = c; o.x[n] = x; o.z[n] = z; o.y[n] = land.height(x, z); o.h[n] = h; o.r[n] = h * K[kind].wide; o.sp[n] = K[kind].id; o.st[n] = 2; o.hp[n] = 230; o.luck[n] = l; n++; };
+            for (let i = 0; i < G; i++) { const a = r(), b = r(), c = r(), d = r(), s = scrub[i]; if (s < 0.12 || a > s * 0.86) continue; const x = land.cx(i) + (b - 0.5) * 3.8, z = land.cz(i) + (c - 0.5) * 3.8; if (this.keepOff && this.keepOff(x, z)) continue; const w = land.wet[i], dry = land.soil[i] < 26 || w < 0.26; put(shade[i] > 0.5 || w > 0.5 ? 'bramble' : dry ? (d < 0.55 ? 'lavender' : d < 0.8 ? 'juniper' : 'box') : d < 0.5 ? 'broom' : d < 0.75 ? 'bramble' : 'box', x, z, (dry && d < 0.55 ? 0.42 : 0.7 + d * 0.5) * (0.6 + s * 0.7), (a * 7.7) % 1, i); } o.n = n; return o;
         }
 
         /* ------------------------------------------------------------ fire. Returns something you can turn the handle on, an hour at a time */

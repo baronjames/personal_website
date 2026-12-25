@@ -27,7 +27,22 @@ uniform sampler2D uNoise; uniform sampler2D uStroke;
 float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 float cloudAt(vec2 p) { vec2 q = p * .00052 + uWind.xy * uEye.w * .0011; float n = texture(uNoise, q).r * .65 + texture(uNoise, q * 2.7 + .3).g * .35; return 1. - uFogP.w * smoothstep(.5, .66, n); }
 `;
-    /* things between the eye and whoever we're watching step aside */
+    /* for things that are only partly there: a fine even grain, so they come and go smoothly instead of in steps */
+    const SOFT = `
+float grain() { return fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711056, .00583715)))); }
+/* while one version of a tree takes over from another they share the pixels out between them. m > 0: the first m of them, m < 0: the last -m */
+bool spare(float m) { float n = grain(); return m >= 0. ? n >= m : n < 1. + m; }
+float soft(float a) { return a > .995 || a < .02 ? a : clamp(a + (grain() - .5) * .24, 0., 1.); }
+`;
+    /* nothing right up against the lens. e: how big it is */
+    const LENS = `
+float lens(vec3 p, float e) { return smoothstep(uUp.w * .27, uUp.w, length(p - uEye.xyz) - e * .6); }
+/* what's left of a tree that's going, nearest leaves first */
+float going(vec3 p, float e, float there) { return there > .99 ? 1. : mix(smoothstep(1., 4.2, length(p - uEye.xyz) - e * .6), 1., smoothstep(.4, .99, there)); }
+/* a tree that's gone thin is clear glass just round whoever's behind it. there: how much of the tree there is */
+float pane(vec3 p, float there) { if (there > .97 || uPeek.w <= 0.) return 1.; vec3 a = uPeek.xyz - uEye.xyz, v = p - uEye.xyz; float L = length(a), t = dot(v, a) / L, r = t > 0. ? length(v - a * t / L) * L / t : 9.; return mix(smoothstep(max(.9, uPeek.w * .16), max(2.3, uPeek.w * .46), r), 1., smoothstep(.55, .97, there)); }
+`;
+    /* walls and roofs between the eye and whoever we're watching step aside. Trees do it for themselves, in view.js */
     const PEEK = `
 float peek(vec3 p, float e) {
     vec3 v = p - uEye.xyz; float close = smoothstep(uUp.w * .27, uUp.w, length(v) - e * .6); if (uPeek.w <= 0.) return close;
@@ -40,9 +55,13 @@ float peek(vec3 p) { return peek(p, 0.); }
 uniform sampler2DShadow uShadow;
 float shadowAt(vec3 p, vec3 n) {
     vec4 q = uSVP * vec4(p + n * uSunC.w * 1.7, 1.); vec3 s = q.xyz * .5 + .5; float edge = smoothstep(.8, .97, max(abs(q.x), abs(q.y))); if (edge >= 1. || s.z > 1.) return 1.;
-    float a = rnd(gl_FragCoord.xy) * 6.283, c = cos(a), d = sin(a), r = 1.7 / 2048., v = 0.; mat2 m = mat2(c, d, -d, c); s.z -= .0009;
-    v += texture(uShadow, vec3(s.xy + m * vec2(.2, .3) * r, s.z)); v += texture(uShadow, vec3(s.xy + m * vec2(-.9, .4) * r, s.z)); v += texture(uShadow, vec3(s.xy + m * vec2(.7, -.8) * r, s.z)); v += texture(uShadow, vec3(s.xy + m * vec2(-.3, -1.1) * r, s.z)); v += texture(uShadow, vec3(s.xy + m * vec2(1.2, .6) * r, s.z));
-    return mix(v * .2, 1., edge);
+    /* a soft edge that stays put: nine looks at it, weighed so that there are no steps in between and no speckle to boil when the eye moves */
+    float wide = float(textureSize(uShadow, 0).x), v = 0.; s.z -= .0009; vec2 uv = s.xy * wide, b = floor(uv + .5), f = uv + .5 - b; b -= .5;
+    vec2 w0 = 4. - 3. * f, w1 = vec2(7.), w2 = 1. + 3. * f, o0 = (3. - 2. * f) / w0 - 2., o1 = (3. + f) / w1, o2 = f / w2 + 2.;
+    v += w0.x * w0.y * texture(uShadow, vec3((b + o0) / wide, s.z)) + w1.x * w0.y * texture(uShadow, vec3((b + vec2(o1.x, o0.y)) / wide, s.z)) + w2.x * w0.y * texture(uShadow, vec3((b + vec2(o2.x, o0.y)) / wide, s.z));
+    v += w0.x * w1.y * texture(uShadow, vec3((b + vec2(o0.x, o1.y)) / wide, s.z)) + w1.x * w1.y * texture(uShadow, vec3((b + o1) / wide, s.z)) + w2.x * w1.y * texture(uShadow, vec3((b + vec2(o2.x, o1.y)) / wide, s.z));
+    v += w0.x * w2.y * texture(uShadow, vec3((b + vec2(o0.x, o2.y)) / wide, s.z)) + w1.x * w2.y * texture(uShadow, vec3((b + vec2(o1.x, o2.y)) / wide, s.z)) + w2.x * w2.y * texture(uShadow, vec3((b + o2) / wide, s.z));
+    return mix(v / 144., 1., edge);
 }
 /* soft: how far light creeps round. back: how much comes through from behind */
 vec3 lit(vec3 alb, vec3 n, vec3 p, float ao, float soft, float back) {
@@ -117,44 +136,52 @@ vec3 stand(vec3 q) {
     p.xz += uWind.xy * k * (sin(t * 1.15 + iA.x * .11 + iA.z * .08) * .55 + sin(t * 2.7 + iB.z * 40.) * .16 + .62); return iA.xyz + p;
 }
 vec3 turn(vec3 n) { float c = cos(iA.w), s = sin(iA.w); return vec3(c * n.x + s * n.z, n.y, -s * n.x + c * n.z); }
+/* iC.w holds two things: how much of it can be seen (0 to 255) and, after the point, its share of the pixels */
+vec2 there() { float m = (fract(iC.w) - .001) / .998 * 2. - 1.; return vec2(floor(iC.w) / 255., abs(m) > .985 ? sign(m) * 1.1 : m); }
 `;
     const LEAF = TREE + `
 layout(location=0) in vec4 aC; layout(location=1) in vec4 aN; layout(location=2) in vec4 aQ; uniform vec4 uLf[6];
 // light, evergreen | dark, leaves out | autumn light, turned | autumn dark, fallen | twig, blossom | petals, shine-through
-out vec2 vUV; out vec3 vN, vP, vA, vB, vF; out vec4 vK;
+out vec2 vUV; out vec3 vN, vP, vA, vB, vF; out vec4 vK; flat out vec2 vD;
 vec3 card(out float tile) {
-    float luck = fract(aQ.w) / .99, ev = uLf[0].w, turned = (1. - ev) * smoothstep(0., 1., uLf[2].w * 1.75 - iB.z * .75), gone = (1. - ev) * clamp(uLf[3].w * 1.6 - iB.z * .6, 0., 1.), open = mix(uLf[1].w, 1., ev), size = aC.w, leafy = step(luck, (1. - gone) * iB.w) * step(.03, open) * step(.02, iB.w); tile = floor(aQ.w);
-    float bl = step(fract(luck * 7.31), uLf[4].w) * step(luck, iB.w); vA = uLf[0].rgb; vB = uLf[1].rgb; vF = vec3(0.); vK = vec4(aN.w, uLf[5].w, 0., 1.); vec3 al = mix(uLf[2].rgb, uLf[3].rgb, fract(luck * 3.7) * .5 + iB.z * .35);
+    float luck = fract(aQ.w) / .99, ev = uLf[0].w, turned = (1. - ev) * smoothstep(0., 1., uLf[2].w * 1.75 - iB.z * .75), gone = (1. - ev) * clamp(uLf[3].w * 1.6 - iB.z * .6, 0., 1.), open = mix(uLf[1].w, 1., ev), size = aC.w, full = clamp((iB.w * 1.34 - luck) / .34, 0., 1.); tile = floor(aQ.w);
+    /* leaves on this one? flowers? 0 no, 1 yes, and in between it's folding one thing away to open out the other */
+    float lv = min(clamp(((1. - gone) * iB.w * 1.34 - luck) / .34, 0., 1.), clamp((open * 1.4 - fract(luck * 3.3) * .2 - .02) / .18, 0., 1.)), fw = min(full, clamp((uLf[4].w * 1.34 - fract(luck * 7.31)) / .34, 0., 1.)), leafy = step(.5, lv), bl = step(.5, fw), fold = abs(fw * 2. - 1.); if (bl < .5) fold *= abs(lv * 2. - 1.); vA = uLf[0].rgb; vB = uLf[1].rgb; vF = vec3(0.); vK = vec4(aN.w, uLf[5].w, 0., 1.); vec3 al = mix(uLf[2].rgb, uLf[3].rgb, fract(luck * 3.7) * .5 + iB.z * .35);
     vA = mix(vA, al, turned); vB = mix(vB, uLf[3].rgb * .55, turned); float dry = iC.y; vA = mix(vA, vec3(.42, .3, .12), dry * .8); vB = mix(vB, vec3(.2, .12, .05), dry * .8); vA *= 1. + iC.x * .5; vB *= 1. + iC.x * .4; size *= mix(.4, 1., open) * mix(1., .72, dry);
     if (bl > .5) { tile = 16.; vF = uLf[5].rgb; leafy = 1.; size = aC.w * .92; vK.z = 1.; }
-    else if (leafy < .5) { if (ev > .5 || tile > 7.5) size = iB.w < .5 && luck < .7 ? aC.w : 0.; tile = 4.; vA = uLf[4].rgb * 1.5; vB = uLf[4].rgb * .8; vK.y = 0.; vK.z = -1.; vK.w = .9; if (ev < .5) size = aC.w * 1.1; }
+    else if (leafy < .5) { if (ev > .5 || tile > 7.5) size = luck < .7 ? aC.w * clamp((.56 - iB.w) / .12, 0., 1.) : 0.; tile = 4.; { float leafed = open * (1. - gone) * smoothstep(.45, .85, iB.w); vec3 tw = mix(uLf[4].rgb, vec3(dot(uLf[4].rgb, vec3(.33))) * vec3(1.1, 1., .84), leafed * .75); vA = tw * mix(1.5, .62, leafed); vB = tw * mix(.8, .36, leafed); } vK.y = 0.; vK.z = -1.; if (ev < .5) size = aC.w * 1.1; }
+    size *= fold;
     vA = mix(vA, vec3(.05, .045, .04), iC.z); vB = mix(vB, vec3(.02), iC.z); return stand(aC.xyz) + vec3(0., 1., 0.) * sin(uEye.w * 3.1 + luck * 60.) * .012 * size * iB.y * uWind.z * vK.y + vec3(size * iB.x);
 }`;
-    T.leaf = [FRAME + PEEK + LEAF + `
+    T.leaf = [FRAME + LENS + LEAF + `
 void main() {
     float tile, s; vec3 w = card(tile); vec3 c = stand(aC.xyz); s = w.x - c.x; float yy = w.y - s; c.y = yy; s *= mix(1., iB.y / iB.x, .5);
     float r = tile == 5. || tile == 4. || tile > 7.5 && tile < 15.5 ? (fract(aQ.w * 3.1) - .5) * .5 : aQ.z + sin(uEye.w * 1.7 + aQ.w * 9.) * .05 * uWind.z, cr = cos(r), sr = sin(r); vec2 q = aQ.xy, k = vec2(cr * q.x - sr * q.y, sr * q.x + cr * q.y) * .5;
-    vec3 up = tile == 5. || tile > 7.5 && tile < 15.5 ? normalize(vec3(0., 1., 0.) + uUp.xyz * .5) : uUp.xyz, p = c + (uRight.xyz * k.x + up * k.y) * s; vP = p; vN = turn(aN.xyz); vK.w *= iC.w * peek(c, s * .5);
+    vec3 up = tile == 5. || tile > 7.5 && tile < 15.5 ? normalize(vec3(0., 1., 0.) + uUp.xyz * .5) : uUp.xyz, p = c + (uRight.xyz * k.x + up * k.y) * s; vP = p; vN = turn(aN.xyz); vD = there(); vK.w *= vD.x * lens(c, s * .5) * going(c, s * .5, vD.x);
+    /* no two of them lean the same way, so when they sway past one another they slide through. Flat ones change places all at once, and it shows */
+    p += normalize(p - uEye.xyz) * dot(k, fract(aQ.w * vec2(13.7, 41.3)) - .5) * min(s, 1.5) * 1.3;
     vec2 cell = vec2(mod(tile, 8.), floor(tile / 8.)); vUV = (cell + vec2(q.x * .5 + .5, .5 - q.y * .5) * .97 + .015) / vec2(8., 4.); gl_Position = uVP * vec4(p, 1.); if (s <= 0.) gl_Position = vec4(2., 2., 2., 1.);
-}`, FRAME + LIGHT + `
-in vec2 vUV; in vec3 vN, vP, vA, vB, vF; in vec4 vK; uniform sampler2D uLeaf; out vec4 o;
+}`, FRAME + LIGHT + SOFT + `
+in vec2 vUV; in vec3 vN, vP, vA, vB, vF; in vec4 vK; flat in vec2 vD; uniform sampler2D uLeaf; out vec4 o;
+${LENS}
 void main() {
-    vec4 t = texture(uLeaf, vUV); float bare = step(vK.z, -.5), a = clamp((t.a - mix(.42, .2, bare)) / max(fwidth(t.a), .001) + .5, 0., 1.) * vK.w; if (a < .04) discard;
+    if (spare(vD.y)) discard; vec4 t = texture(uLeaf, vUV); float bare = step(vK.z, -.5), a = clamp((t.a - mix(.42, .2, bare)) / max(fwidth(t.a), .001) + .5, 0., 1.) * vK.w * pane(vP, vD.x); if (vK.w < .995) a = soft(a); if (a < .04) discard;
     vec3 alb = mix(vB, vA, smoothstep(.12, .82, t.r)); alb *= mix(vec3(.93, 1.02, .82), vec3(1.08, .98, 1.02), t.g); if (vK.z > .5) alb = mix(alb, vF * (.62 + t.r * .5), t.b);
     vec3 n = normalize(vN); alb = mix(alb, vec3(.82, .86, .93), smoothstep(.25, .9, uSkyC.w * 1.2 * (n.y * .6 + .4) + (t.r - .5) * .7) * mix(.85, .3, bare));
     vec3 c = lit(alb, normalize(n + vec3(0., (t.r - .5) * .7, 0.)), vP, vK.x * (.72 + t.r * .42), .42, vK.y * .8); o = vec4(haze(c, vP), a);
 }`];
     T.leafD = [FRAME + LEAF + `
 out vec2 vU;
-void main() { float tile, s; vec3 w = card(tile); vec3 c = stand(aC.xyz); s = w.x - c.x; s *= mix(1., iB.y / iB.x, .5); vec3 R = normalize(cross(vec3(0., 1., .01), uSun.xyz)), U = cross(uSun.xyz, R); float cr = cos(aQ.z), sr = sin(aQ.z); vec2 q = aQ.xy, k = vec2(cr * q.x - sr * q.y, sr * q.x + cr * q.y) * .5; vec3 p = c + (R * k.x + U * k.y) * s; vec2 cell = vec2(mod(tile, 8.), floor(tile / 8.)); vU = (cell + vec2(q.x * .5 + .5, .5 - q.y * .5) * .97 + .015) / vec2(8., 4.); gl_Position = uSVP * vec4(p, 1.); if (s <= 0. || iC.w < .5) gl_Position = vec4(2., 2., 2., 1.); }`,
+void main() { vD = there(); float tile, s; vec3 w = card(tile); vec3 c = stand(aC.xyz); s = w.x - c.x; s *= mix(1., iB.y / iB.x, .5); vec3 R = normalize(cross(vec3(0., 1., .01), uSun.xyz)), U = cross(uSun.xyz, R); float cr = cos(aQ.z), sr = sin(aQ.z); vec2 q = aQ.xy, k = vec2(cr * q.x - sr * q.y, sr * q.x + cr * q.y) * .5; vec3 p = c + (R * k.x + U * k.y) * s; vec2 cell = vec2(mod(tile, 8.), floor(tile / 8.)); vU = (cell + vec2(q.x * .5 + .5, .5 - q.y * .5) * .97 + .015) / vec2(8., 4.); gl_Position = uSVP * vec4(p, 1.); if (s <= 0. || iC.w < 128.) gl_Position = vec4(2., 2., 2., 1.); }`,
     `#version 300 es
-precision mediump float; in vec2 vU; uniform sampler2D uLeaf; void main() { if (texture(uLeaf, vU).a < .5) discard; }`];
+precision highp float; in vec2 vU; flat in vec2 vD; uniform sampler2D uLeaf; ${SOFT} void main() { if (texture(uLeaf, vU).a < .5 || spare(vD.y)) discard; }`];
 
     /* ================================================================ solid things: one of them, many of them, or something with bones */
     const SOLID = flags => FRAME + flags.map(f => '#define ' + f + '\n').join('') + `
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC; layout(location=3) in float aM; layout(location=4) in vec2 aU; layout(location=5) in vec4 aB;
 #ifdef TREE
 ${TREE}
+flat out vec2 vD;
 #endif
 #ifdef INST
 layout(location=6) in vec4 i0; layout(location=7) in vec4 i1; layout(location=8) in vec4 i2; layout(location=9) in vec4 i3;
@@ -172,17 +199,17 @@ void main() {
 #ifdef INST
     vec4 q = vec4(p, 1.); p = vec3(dot(i0, q), dot(i1, q), dot(i2, q)); n = vec3(dot(i0.xyz, n), dot(i1.xyz, n), dot(i2.xyz, n)); vT = vec4(i3.rgb, 0.); vS.z = i3.a; vL = aP * length(i0.xyz);
 #elif defined(TREE)
-    p = stand(p); n = turn(n); vC *= uTint.rgb * mix(1., .16, iC.z) * (1. + iC.x * .3); vS.y = iC.w; vU *= vec2(1., iB.x * .35);
+    p = stand(p); n = turn(n); vC *= uTint.rgb * mix(1., .16, iC.z) * (1. + iC.x * .3); vD = there(); vS.y = vD.x; vU *= vec2(1., iB.x * .35);
 #else
     p = (uModel * vec4(p, 1.)).xyz; n = mat3(uModel) * n; vT = uTint;
 #endif
     if (aB.z > 0.) p.xz += uWind.xy * sin(uEye.w * 2.3 + p.x + p.z * 1.3) * .06 * uWind.z * aB.z / 255.;
     vP = p; vN = normalize(n); gl_Position = uVP * vec4(p, 1.);
 }`;
-    const SOLIDF = FRAME + LIGHT + PEEK + `
+    const SOLIDF = FRAME + LIGHT + PEEK + LENS + SOFT + `
 in vec3 vP, vN, vC, vL; in vec2 vU; flat in float vM; in vec3 vS; in vec4 vT; uniform sampler2DArray uMat; uniform vec4 uGlow; out vec4 o;
 void main() {
-    float seen = vS.y * peek(vP); if (seen < .04) discard; vec3 n = normalize(vN), alb = vC * vC * mix(vec3(1.), vT.rgb, 1.); float ao = vS.x; int m = int(vM + .5); vec4 t; vec2 u = vU;
+    float seen = soft(vS.y * peek(vP)); if (seen < .04) discard; vec3 n = normalize(vN), alb = vC * vC * mix(vec3(1.), vT.rgb, 1.); float ao = vS.x; int m = int(vM + .5); vec4 t; vec2 u = vU;
     if (m == 8) { o = vec4(haze(vC * vC * uGlow.rgb * uGlow.a + alb * .25, vP), seen); return; }
     vec3 a = abs(n); if (m == 1 || m == 6 || m == 0) u = (a.y > .62 ? vL.xz : a.x > a.z ? vL.zy : vL.xy); float k = m == 1 ? .52 : m == 6 ? .4 : m == 2 ? .32 : m == 3 ? 1. : m == 4 ? 1. : m == 7 ? .6 : m == 5 ? 1.2 : .8; t = texture(uMat, vec3(u * k, float(m)));
     float depth = m == 1 ? .95 : m == 2 ? .9 : m == 3 ? .7 : m == 4 ? .8 : m == 5 ? .32 : .55; alb *= mix(1., t.r / .64, depth); alb *= mix(vec3(1.), mix(vec3(1.1, .98, .86), vec3(.88, .98, 1.1), t.b), m == 1 || m == 2 ? .55 : .2); ao *= 1. - t.g * (m == 1 ? .62 : .4);
@@ -191,11 +218,11 @@ void main() {
     o = vec4(haze(lit(alb, normalize(n + (t.r - .6) * .3), vP, ao, m == 5 ? .22 : .06, 0.), vP), seen);
 }`;
     /* people and dry stone don't step aside for anybody */
-    const SOLIDS = SOLIDF.replace('peek(vP)', 'smoothstep(.15, .5, distance(vP, uEye.xyz))');
+    const SOLIDS = SOLIDF.replace('peek(vP)', 'smoothstep(.15, .5, distance(vP, uEye.xyz))'), SOLIDW = SOLIDF.replace('in vec4 vT;', 'in vec4 vT; flat in vec2 vD;').replace('float seen = soft(vS.y * peek(vP));', 'if (spare(vD.y)) discard; float seen = soft(vS.y * lens(vP, 0.) * going(vP, 0., vD.x) * pane(vP, vD.x));');
     const DEPTH = `#version 300 es
 precision mediump float; void main() {}`;
     const SOLIDD = flags => SOLID(flags).replace('gl_Position = uVP', 'gl_Position = uSVP');
-    T.thing = [SOLID([]), SOLIDF]; T.thingD = [SOLIDD([]), DEPTH]; T.many = [SOLID(['INST']), SOLIDS]; T.manyD = [SOLIDD(['INST']), DEPTH]; T.wood = [SOLID(['TREE']), SOLIDF]; T.woodD = [SOLIDD(['TREE']), DEPTH]; T.bones = [SOLID(['SKIN']), SOLIDS]; T.bonesD = [SOLIDD(['SKIN']), DEPTH];
+    T.thing = [SOLID([]), SOLIDF]; T.thingD = [SOLIDD([]), DEPTH]; T.many = [SOLID(['INST']), SOLIDS]; T.manyD = [SOLIDD(['INST']), DEPTH]; T.wood = [SOLID(['TREE']), SOLIDW]; T.woodD = [SOLIDD(['TREE']), DEPTH]; T.bones = [SOLID(['SKIN']), SOLIDS]; T.bonesD = [SOLIDD(['SKIN']), DEPTH];
     /* things that aren't there yet: chalk on air */
     const GHOST = FRAME + NOISE + `
 in vec3 vP, vN, vC, vL; in vec2 vU; flat in float vM; in vec3 vS; in vec4 vT; uniform vec4 uGhost; out vec4 o;
@@ -204,7 +231,7 @@ void main() { vec3 v = normalize(uEye.xyz - vP); float e = 1. - abs(dot(normaliz
 
     /* ================================================================ grass, worked out from scratch every frame */
     T.grass = [FRAME + NOISE + LAND + `
-uniform sampler2D uG1, uG2, uPlan; uniform vec4 uGrid; uniform vec3 uPal[20]; out vec2 vUV; out vec3 vP, vA, vB, vF; out vec4 vK;
+uniform sampler2D uG1, uG2, uPlan; uniform vec4 uGrid; uniform float uGrow; uniform vec3 uPal[20]; out vec2 vUV; out vec3 vP, vA, vB, vF; out vec4 vK;
 void main() {
     int n = int(uGrid.w); ivec2 g = ivec2(gl_InstanceID % n, gl_InstanceID / n) + ivec2(floor(uGrid.xy / uGrid.z)); uvec2 u = uvec2(g + 65536); uint h = u.x * 374761393u + u.y * 668265263u; h = (h ^ (h >> 13)) * 1274126177u; h ^= h >> 16; float r1 = float(h & 1023u) / 1023., r2 = float((h >> 10) & 1023u) / 1023., r3 = float((h >> 20) & 1023u) / 1023., r4 = fract(r1 * 7.13 + r2 * 3.7);
     vec2 p = (vec2(g) + .5 + (vec2(r1, r2) - .5) * .95) * uGrid.z; gl_Position = vec4(2., 2., 2., 1.); vUV = vec2(0.); vP = vA = vB = vF = vec3(0.); vK = vec4(0.); if (max(abs(p.x), abs(p.y)) > 508.) return;
@@ -216,7 +243,7 @@ void main() {
     else if (a.a > .74 && kind < .5) { tile = 17.; size = .9 + r3 * .7; want = .7; }
     else if (kind < .2 * uMisc.w * a.r) { float f = fract(r2 * 9.7); tile = f < .45 ? 14. : 11.; petal = 1.; size = f < .45 ? .36 : .6; float hue = textureLod(uNoise, p * .017, 0.).g; vF = hue < .4 ? vec3(.86, .82, .7) : hue < .52 ? vec3(.62, .1, .06) : hue < .66 ? vec3(.86, .66, .14) : vec3(.3, .28, .58); }
     else if (kind > .72) { tile = 9.; size *= 1.3; }
-    if (r3 * 1.05 > want * 1.35 - bare) return; size *= mix(.5, 1., edge) * (.75 + .5 * a.r); if (b.a > .5) size *= .45;
+    if (r3 * 1.05 > want * 1.35 - bare) return; size *= mix(.5, 1., edge) * (.75 + .5 * a.r); if (b.a > .5) size *= .45; size *= uGrow;
     int v = gl_VertexID; vec2 k = vec2(float(v & 1) * 2. - 1., float(v >> 1)); float y = hgt(p); vec3 R = normalize(vec3(uRight.x, 0., uRight.z)), U = normalize(vec3(0., 1., 0.) + uUp.xyz * .75), c = vec3(p.x, y - .04, p.y); float w = sin(uEye.w * 1.7 + p.x * .22 + p.y * .17) * .5 + sin(uEye.w * 3.9 + r1 * 30.) * .2 + .5; vP = c + R * k.x * size * .62 + U * k.y * size + vec3(uWind.x, 0., uWind.y) * k.y * size * .28 * w * uWind.z;
     float flip = r1 > .5 ? 1. : -1.; vec2 cell = vec2(mod(tile, 8.), floor(tile / 8.)); vUV = (cell + vec2(k.x * flip * .5 + .5, 1. - k.y) * .97 + .015) / vec2(8., 4.); vK = vec4(k.y, petal, 1. - b.b * .5, 1.); gl_Position = uVP * vec4(vP, 1.);
 }`, FRAME + LIGHT + `

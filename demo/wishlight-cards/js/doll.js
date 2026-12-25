@@ -16,8 +16,9 @@
         constructor() { this.bind = BIND.map(p => p.slice()); this.chains = []; }
         /* A springy string of joints. pts: joint positions, the last one being the tip. */
         chain(parent, pts, o) {
+            /* a very busy outfit can run out of joints. The last few things sewn on simply hang still. (Four are kept back for wings) */
+            if (this.bind.length + pts.length - 1 > MAX - 4) return {parent, ids: pts.slice(1).map(() => parent), pts, w: () => [parent, 1]};
             const ids = []; for (let i = 0; i < pts.length - 1; i++) { ids.push(this.bind.length); this.bind.push(pts[i].slice()); }
-            if (this.bind.length > MAX) throw new Error('Too many joints: ' + this.bind.length);
             const seg = pts.slice(1).map((p, i) => V.sub(p, pts[i])), len = seg.map(V.len), c = Object.assign({stiff: 1, drag: 0.35, grav: 0.4, rad: 0.02, hit: null, wind: 0.5}, o, {parent, ids, pts, len, dir: seg.map((s, i) => V.mul(s, 1 / (len[i] || 1))), cur: null, old: null});
             this.chains.push(c); const n = ids.length;
             /* weights for a point t of the way along: root end sticks to the parent */

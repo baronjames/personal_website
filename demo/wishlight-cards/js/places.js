@@ -72,6 +72,8 @@
         }
         /* Push a body of radius r out of anything solid, and keep it in bounds. Mutates p.x, p.z */
         bump(p, r) { const l = this.grid.get(Math.floor(p.x / 4) * 1000 + Math.floor(p.z / 4)); let hit = false; this.hitR = 0; if (l) for (let i = 0; i < l.length; i++) { const b = l[i], dx = p.x - b[0], dz = p.z - b[1], R = b[2] + r, d = dx * dx + dz * dz; if (d < R * R && d > 1e-6) { const k = R / Math.sqrt(d); p.x = b[0] + dx * k; p.z = b[1] + dz * k; hit = true; this.hitR = Math.max(this.hitR, b[2]); } } const h = this.half; if (this.round) { const d = Math.hypot(p.x, p.z); if (d > h) { p.x *= h / d; p.z *= h / d; hit = true; } } else { if (p.x > h) p.x = h; else if (p.x < -h) p.x = -h; if (p.z > h) p.z = h; else if (p.z < -h) p.z = -h; } return hit; }
+        /* somewhere the trees have been asked to leave alone */
+        clear(x, z) { return !this.keep || this.keep.every(q => (x - q[0]) * (x - q[0]) + (z - q[1]) * (z - q[1]) > q[2] * q[2]); }
         free(x, z, r) { const l = this.grid.get(Math.floor(x / 4) * 1000 + Math.floor(z / 4)); if (l) for (const b of l) if (Math.hypot(x - b[0], z - b[1]) < b[2] + r) return false; return true; }
         /* only draw what the camera could plausibly see */
         look(x, z, r) { const t = q => { q.on = Math.abs(q.x - x) < r + CHUNK * 0.5 && Math.abs(q.z - z) < r + CHUNK * 0.5; }; this.things.forEach(t); (this.leafArt || []).forEach(t); this.grassArt.forEach(t); }
@@ -95,5 +97,6 @@
     /* How an afternoon goes. Every place keeps the same hours; who turns up is its own business.
      * who: nine rows of [kind, weight], from the first minute to the last. */
     const TIMES = [0, 30, 74, 126, 232, 326, 440, 515, 566], RATE = [1.7, 2.6, 3.6, 4.8, 6, 7.6, 9.6, 12, 15], CAP = [20, 36, 54, 74, 96, 124, 156, 186, 215];
-    WL.outing = o => { const L = TIMES.map((t, i) => ({t, wave: {rate: RATE[i], cap: CAP[i], who: o.who[i]}})), at = (t, f) => L.push({t, do: f}); at(98, r => r.lantern()); at(143, r => r.elite(o.elite[0])); at(180, r => WL.Spirits.call(r, 0)); at(256, r => r.parade()); at(286, r => r.lantern()); at(314, r => r.ringOf(o.ring[0], 26, 8.5)); at(340, r => r.elite(o.elite[1])); at(390, r => WL.Spirits.call(r, 1)); at(462, r => r.lantern()); at(480, r => r.elite(o.elite[2])); at(500, r => r.flock(o.flock, 30)); at(541, r => r.ringOf(o.ring[1], 44, 9)); at(560, r => r.parade()); at(600, r => WL.Spirits.call(r, 2, true)); return L; };
+    WL.CALLS = [180, 390, 600]; /* when the cards turn up */
+    WL.outing = o => { const L = TIMES.map((t, i) => ({t, wave: {rate: RATE[i], cap: CAP[i], who: o.who[i]}})), at = (t, f) => L.push({t, do: f}); at(98, r => r.lantern()); at(143, r => r.elite(o.elite[0])); at(WL.CALLS[0], r => WL.Spirits.call(r, 0)); at(256, r => r.parade()); at(286, r => r.lantern()); at(314, r => r.ringOf(o.ring[0], 26, 8.5)); at(340, r => r.elite(o.elite[1])); at(WL.CALLS[1], r => WL.Spirits.call(r, 1)); at(462, r => r.lantern()); at(480, r => r.elite(o.elite[2])); at(500, r => r.flock(o.flock, 30)); at(541, r => r.ringOf(o.ring[1], 44, 9)); at(560, r => r.parade()); at(WL.CALLS[2], r => WL.Spirits.call(r, 2, true)); return L; };
 })();

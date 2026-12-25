@@ -73,6 +73,7 @@
         butterfly: {name: 'Monarch sceptre', f: k => { const m = k.m, bone = B.handR; shaft(k, 0.27, 0.0085, '#3b3a86'); m.at(0, 0.36, 0, 0, 0, 0, () => { [1, -1].forEach(s => { m.at(0.008 * s, 0.006, 0, 0, -0.35 * s, -0.75 * s, () => { k.plain('#6f7bff', {bone, kind: 'gem', glow: 0.25}); m.puff(O.petal(0.05, 0.13, 0.05), 0.007, {c: [0, 0.075]}); }); m.at(0.008 * s, -0.004, 0, 0, -0.35 * s, -2.15 * s, () => { k.plain('#5fd6e6', {bone, kind: 'gem', glow: 0.25}); m.puff(O.petal(0.038, 0.09, 0.05), 0.006, {c: [0, 0.05]}); }); }); k.gold({bone}); m.ball(0, 0, 0, 0.011, 0.045, 0.011, {seg: 10}); [1, -1].forEach(s => m.tube([[0, 0.04, 0], [0.018 * s, 0.075, 0], [0.04 * s, 0.088, 0]], 0.0028, {seg: 5, n: 8, up: [0, 0, 1], cap: true})); }); k.tipY = 0.38; }},
         none: {name: 'Nothing', f: k => { k.tipY = 0; }}
     };
+    Wd.bits.shaft = shaft;
     const holdWand = (k, kind) => { const {SH, AD, UP, LO} = Doll.ARM, g = V.mad(SH, AD, UP + LO + 0.031), at = [-(g[0] - 0.012), g[1] - 0.009, 0.004]; k.m.push(M.trs(at, Q.euler(PI / 2, 0, 0))); WANDS[kind].f(k); k.m.pop(); k.tip = [at[0], at[1], at[2] + (k.tipY || 0)]; };
 
     /* ================================================================ costumes */
@@ -80,12 +81,14 @@
     Wd.costume = (id, o) => { C[id] = Object.assign({id, hair: 'petal', wand: 'star'}, o); };
 
     /* look: {costume, colour, hair, hairCol, hairTip, ribbon, hat, wings, wand, shoes, eyes}. Missing or 'auto' means whatever the costume says. */
-    Wd.dress = function (look, o) {
+    /* Sewn in stages, with a pause between each, so the menus can do a picture a stage at a time and nobody sees a stutter. Wd.dress is all of it at once */
+    Wd.dress = (look, o) => WL.through(Wd.sew(look, o));
+    Wd.sew = function* (look, o) {
         o = o || {}; const c = C[look.costume] || C.classic, pick = (k, d) => look[k] && look[k] !== 'auto' ? look[k] : d, pals = c.pals, pal = Object.assign({}, pals[0], pals[look.colour || 0] || {});
         const hairCol = pick('hairCol', pal.hair || '#b8644f'), k = new Kit({pal, hair: hairCol, hairTip: Wd.TIPS && Wd.TIPS[hairCol] || pal.hairTip && hairCol === pal.hair && pal.hairTip, skin: o.skin || pal.skin}); k.ribbon = pick('ribbon', pal.ribbon || pal.main); k.look = look;
         k.face = Object.assign({iris: ['#1f5a48', '#3fa582', '#a6f0c9'], brow: WL.hex(WL.mix(hairCol, '#3a1426', 0.45)), lash: '#4b2440'}, look.eyes && look.eyes !== 'auto' ? {iris: Wd.EYES[look.eyes]} : {}, pal.face, o.face);
-        const wand = o.wand || pick('wand', c.wand); Doll.body(k.m, {skin: k.skin, grip: wand !== 'none', shod: true});
-        c.f(k, pal, look); const hat = pick('hat', c.hat), H = hat && hat !== 'none' ? Wd.HATS[hat] : null; k.low = H && H.low || 0; HAIR[pick('hair', c.hair)].f(k); const deco = pick('deco', c.deco); if (deco && Wd.DECO[deco] && !(H && H.low)) Wd.DECO[deco].f(k); if (H) H.f(k); const wings = pick('wings', c.wings); if (wings && wings !== 'none') Wd.WINGS[wings].f(k);
+        const wand = o.wand || pick('wand', c.wand); Doll.body(k.m, {skin: k.skin, grip: wand !== 'none', shod: true}); yield;
+        c.f(k, pal, look); yield; const hat = pick('hat', c.hat), H = hat && hat !== 'none' ? Wd.HATS[hat] : null; k.low = H && H.low || 0; HAIR[pick('hair', c.hair)].f(k); yield; const deco = pick('deco', c.deco); if (deco && Wd.DECO[deco] && !(H && H.low)) Wd.DECO[deco].f(k); if (H) H.f(k); const wings = pick('wings', c.wings); if (wings && wings !== 'none') Wd.WINGS[wings].f(k); yield;
         const sh = pick('shoes', null); if (sh) Wd.SHOES[sh].f(k); else c.shoes(k, pal); holdWand(k, wand); if (o.after) o.after(k); const made = k.done(); made.kit = null; made.trail = pick('trail', c.trail || 'petals'); made.skinOf = c.skinOf; return made;
     };
 })();

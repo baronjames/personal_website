@@ -16,6 +16,8 @@
     WL.rng = seed => { let s = seed >>> 0; const f = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; f.r = (a, b) => a + (b - a) * f(); f.pick = l => l[Math.floor(f() * l.length)]; return f; };
     WL.rnd = (a, b) => a === undefined ? Math.random() : b === undefined ? Math.random() * a : a + Math.random() * (b - a);
     WL.pick = l => l[Math.floor(Math.random() * l.length)];
+    /* for jobs that can be done a bit at a time (function*): do the lot, now */
+    WL.through = g => { for (;;) { const s = g.next(); if (s.done) return s.value; } };
     WL.shuffle = l => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
     WL.hash = (i, k) => { const x = Math.sin(i * 127.1 + (k || 0) * 311.7) * 43758.5453; return x - Math.floor(x); };
 
@@ -111,12 +113,12 @@
     const gentle = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; // they've asked the computer nicely, so we listen
     const fresh = () => ({
         v: VERSION, born: Date.now(), candy: 0, candyAll: 0, runs: 0, wins: 0, soothed: 0, time: 0, best: {}, last: null,
-        cards: {blossom: 1, star: 1, bell: 1},     // captured: card -> when
+        cards: Object.fromEntries(Object.keys(WL.CARDS).filter(c => WL.CARDS[c].start).map(c => [c, 1])),     // who's home: card -> when she got here. The ones who never left count as 1
         bond: {}, met: {}, unions: {}, foes: {}, wishes: [], stickers: {}, seen: {}, diary: {}, stages: {park: 1},
         look: {costume: 'classic', colour: 0, hair: 'auto', hairCol: 'auto', ribbon: 'auto', deco: 'auto', hat: 'auto', wings: 'auto', wand: 'auto', shoes: 'auto', trail: 'auto', eyes: 'auto'}, colours: {}, first: 'blossom', granted: 0,
         owned: {academy: 1, classic: 1}, parts: {}, charms: {}, pet: {path: 'none', lv: {}, xp: 0, love: 0, wear: 'none', owned: {none: 1}, fed: 0, day: 0},
-        room: {paper: 'rose', rug: 'cloud', bed: 'gingham', owned: {}}, photos: [], told: {},
-        opts: {music: 0.7, sfx: 0.8, diff: 'sparkle', fx: gentle ? 0.7 : 1, shake: gentle ? 0.2 : 1, zoom: 1, aim: true, numbers: true, scenes: true, quality: 'auto'}
+        room: {paper: 'rose', rug: 'cloud', bed: 'gingham', owned: {}}, photos: [], told: {}, led: {}, grades: [0, 0, 0, 0], sulks: {}, guest: '',
+        opts: {music: 0.7, sfx: 0.8, diff: 'sparkle', fx: gentle ? 0.7 : 1, shake: gentle ? 0.2 : 1, zoom: 1, aim: true, numbers: true, scenes: true, quality: 'auto', map: 'small', pointer: 'wand'}
     });
     const blend = (a, b) => { for (const k in b) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') blend(a[k], b[k]); else if (b[k] !== undefined) a[k] = b[k]; } return a; };
     let moaned = false;
