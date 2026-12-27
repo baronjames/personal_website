@@ -118,7 +118,7 @@
         look: {costume: 'classic', colour: 0, hair: 'auto', hairCol: 'auto', ribbon: 'auto', deco: 'auto', hat: 'auto', wings: 'auto', wand: 'auto', shoes: 'auto', trail: 'auto', eyes: 'auto'}, colours: {}, first: 'blossom', granted: 0,
         owned: {academy: 1, classic: 1}, parts: {}, charms: {}, pet: {path: 'none', lv: {}, xp: 0, love: 0, wear: 'none', owned: {none: 1}, fed: 0, day: 0},
         keeps: {}, sets: {}, element: '',
-        room: {paper: 'rose', rug: 'cloud', bed: 'gingham', owned: {}}, photos: [], pins: null, told: {}, led: {}, grades: [0, 0, 0, 0], sulks: {}, guest: '',
+        room: {paper: 'rose', rug: 'cloud', bed: 'gingham', owned: {}}, photos: [], pins: null, told: {}, led: {}, games: {}, eggs: {}, grades: [0, 0, 0, 0], sulks: {}, guest: '',
         opts: {music: 0.7, sfx: 0.8, diff: 'sparkle', fx: gentle ? 0.7 : 1, shake: gentle ? 0.2 : 1, zoom: 1, aim: true, numbers: true, scenes: true, quality: 'auto', map: 'small', pointer: 'wand'}
     });
     const blend = (a, b) => { for (const k in b) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') blend(a[k], b[k]); else if (b[k] !== undefined) a[k] = b[k]; } return a; };

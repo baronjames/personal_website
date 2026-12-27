@@ -8,7 +8,7 @@
 
     class Place {
         constructor(o) {
-            Object.assign(this, {o: o || {}, seed: 5, solid: [], lights: [], leafy: new Map(), chunks: new Map(), blades: new Map(), herds: [], waters: [], feet: new Float32Array(32), ripAt: 0, spots: {}, floats: [], stones: [], bridges: [], glows: []}); this.r = WL.rng(o.seed || 7); this.half = o.half || 50;
+            Object.assign(this, {o: o || {}, seed: 5, solid: [], lights: [], leafy: new Map(), chunks: new Map(), blades: new Map(), herds: [], waters: [], feet: new Float32Array(32), ripAt: 0, spots: {}, floats: [], stones: [], bridges: [], glows: []}); this.r = WL.rng(o.seed || 7); this.half = o.half || 50; if (WL.tidy) this.keep = WL.tidy.slice(); /* wherever somebody's asked for there not to be a tree today */ const T = WL.tidy || []; this.tidied = (x, z) => T.some(q => Math.hypot(q[0] - x, q[1] - z) < q[2]);
             const mk = () => { const c = P.canvas(PX), g = c.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#000'; g.fillRect(0, 0, PX, PX); g.translate(PX / 2, PX / 2); g.scale(PX / SIZE, PX / SIZE); g.lineCap = 'round'; g.lineJoin = 'round'; g.fillStyle = g.strokeStyle = '#fff'; return g; }; this.g = {path: mk(), floor: mk(), petal: mk(), dark: mk()};
         }
         /* --- the plan */
@@ -61,7 +61,7 @@
         /* --- everything built: hand it over to the graphics card */
         finish() {
             const R = WL.R, B = 1.5, o = this.o; const planTex = R.tex(this.plan ? {w: PX, h: PX, data: this.plan} : this.bake(), {mip: true}); this.things = [];
-            this.chunks.forEach(c => { if (!c.m.count) return; this.things.push({mesh: R.mesh(c.m), x: c.x, z: c.z, on: true}); }); this.leafy.forEach(c => { const s = R.scatter(new Float32Array(c.d), 3); s.x = c.x; s.z = c.z; this.leafArt = this.leafArt || []; this.leafArt.push(s); });
+            this.chunks.forEach(c => { if (!c.m.count) return; const [lo, hi] = c.m.bounds(), far = i => Math.max(Math.abs(lo[i] - (i ? c.z : c.x)), Math.abs(hi[i] - (i ? c.z : c.x))); this.things.push({mesh: R.mesh(c.m), x: c.x, z: c.z, on: true, r: Math.hypot(far(0), far(2), hi[1] / 2)}); }); this.leafy.forEach(c => { const s = R.scatter(new Float32Array(c.d), 3); s.x = c.x; s.z = c.z; this.leafArt = this.leafArt || []; this.leafArt.push(s); });
             const blade = []; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + 0.4, x = cos(a) * 0.32, z = sin(a) * 0.32, w = 0.13, ly = 0.75 + 0.25 * (i % 2), dx = cos(a + 1.3), dz = sin(a + 1.3); blade.push(x - dx * w, 0, z - dz * w, x + dx * w, 0, z + dz * w, x + cos(a) * 0.3, ly, z + sin(a) * 0.3); }
             this.grassArt = []; this.blades.forEach(c => { const s = R.scatter(new Float32Array(c.d), 2, new Float32Array(blade)); s.x = c.x; s.z = c.z; this.grassArt.push(s); });
             const s = SIZE * 0.5, pos = [], ix = []; pos.push(-s, 0, -s, s, 0, -s, s, 0, s, -s, 0, s); ix.push(0, 1, 2, 0, 2, 3); this.groundArt = o.noFloor ? null : {sheet: R.sheet(pos, null, ix), plan: planTex, tileA: R.tex(P.tile(o.tiles[0], 3), {repeat: true, mip: true}), tileB: R.tex(P.tile(o.tiles[1], 4), {repeat: true, mip: true}), colors: new Float32Array(o.ground.concat(o.pave).flatMap(c => [...WL.rgb(c), 1])), k: new Float32Array(o.k || [0.32, 0.32, 1, 1])};
@@ -76,7 +76,12 @@
         clear(x, z) { return !this.keep || this.keep.every(q => (x - q[0]) * (x - q[0]) + (z - q[1]) * (z - q[1]) > q[2] * q[2]); }
         free(x, z, r) { const l = this.grid.get(Math.floor(x / 4) * 1000 + Math.floor(z / 4)); if (l) for (const b of l) if (Math.hypot(x - b[0], z - b[1]) < b[2] + r) return false; return true; }
         /* only draw what the camera could plausibly see */
-        look(x, z, r) { const t = q => { q.on = Math.abs(q.x - x) < r + CHUNK * 0.5 && Math.abs(q.z - z) < r + CHUNK * 0.5; }; this.things.forEach(t); (this.leafArt || []).forEach(t); this.grassArt.forEach(t); }
+        look(x, z, r) { const t = q => { q.on = q.near = Math.abs(q.x - x) < r + CHUNK * 0.5 && Math.abs(q.z - z) < r + CHUNK * 0.5; }; this.things.forEach(t); (this.leafArt || []).forEach(t); this.grassArt.forEach(t); }
+        /* Down low you can see all the way to the edge of the world, so whatever's behind the camera, or off to one side of it, can sit down for a bit. Anything close enough to at to leave a shadow in the picture stays */
+        prune(cam, at) {
+            const m = cam.vp, side = k => { const a = m[3] + k * m[0], b = m[7] + k * m[4], c = m[11] + k * m[8], l = Math.hypot(a, b, c); return [a / l, b / l, c / l, (m[15] + k * m[12]) / l]; }, E = [side(1), side(-1), [...cam.fwd, -V.dot(cam.fwd, cam.eye)]];
+            const t = q => { q.on = q.near !== false && (Math.hypot(q.x - at[0], q.z - at[2]) < CHUNK * 1.1 || E.every(e => e[0] * q.x + e[1] * 4 + e[2] * q.z + e[3] > -(q.r || 21))); }; this.things.forEach(t); (this.leafArt || []).forEach(t); this.grassArt.forEach(t);
+        }
         tick(dt) { this.waters.forEach(w => { for (let i = 2; i < 32; i += 4) w.rip[i] = Math.max(0, w.rip[i] - dt * 0.9); }); if (this.live) this.live(dt); }
         /* halos round the lamps. [x, y, z, size, colour] */
         shine(x, z, k) { const F = WL.FX, S = WL.SPR.glow; for (const g of this.glows) if (Math.abs(g[0] - x) < 17 * k && g[2] - z < 11 * k && g[2] - z > -19 * k) F.sprite(S, g[0], g[1], g[2], g[3], 0, g[4], 0.62, 0.95); }

@@ -30,6 +30,10 @@
         const up = e => { if (stick && e.pointerId === stick.id) { stick = null; show(); } else if (e.pointerType !== 'touch') mouse = null; }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
         view.addEventListener('wheel', e => { if (playing) { const o = WL.S.opts; o.zoom = clamp(o.zoom + Math.sign(e.deltaY) * 0.06, 0.72, 1.45); } }, {passive: true});
     }
+    /* is anything being held down? Anywhere on the glass counts, for the games with only the one button */
+    I.holding = () => !!(mouse || stick || pad.b[0] || I.device === 'pad' && Math.hypot(pad.x, pad.y) > 0.5 || [...down].some(c => MOVE[c] || TWIRL.includes(c)));
+    /* left or right, off the keys or a stick. Fingers and mice know where they are already */
+    I.side = () => { let x = 0; down.forEach(c => { if (MOVE[c]) x += MOVE[c][0]; }); if (I.device === 'pad') x += pad.x; return clamp(x, -1, 1); };
     /* buttons on the glass */
     I.press = k => tapped.add(k === 'wish' ? 'KeyE' : 'Space');
 

@@ -138,7 +138,7 @@
 
     /* Hair, hems and ribbons: each joint is thrown forward by its own momentum, pulled back to its place, and kept out of her head. */
     /* Some skirts only allow small steps. k: how much of a stride is left */
-    const STEPS = {run: 1, twirl: 1, cast: 1, cheer: 1, ta: 1, curtsy: 1, peace: 1, seal: 1, ouch: 1, dizzy: 1, float: 1, summon: 1, point: 1, reach: 1};
+    const STEPS = {run: 1, tiptoe: 1, brolly: 1, twirl: 1, cast: 1, cheer: 1, ta: 1, curtsy: 1, peace: 1, seal: 1, ouch: 1, dizzy: 1, float: 1, summon: 1, point: 1, reach: 1};
     const hobble = (a, k) => [39, 42, 48, 51].forEach(i => { a[i] = 0.03 + (a[i] - 0.03) * k; a[i + 1] = -1 + (a[i + 1] + 1) * k; a[i + 2] *= k; });
     Doll.springs = function (me, dt, HITS) {
             const {q, w, scale: s, rig} = me, k = Math.min(dt, 0.05) * 60, wind = me.wind || [0, 0, 0], t = me.time;
