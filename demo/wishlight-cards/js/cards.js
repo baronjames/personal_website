@@ -310,7 +310,8 @@
     WL.perk = (id, k, lv, shine) => { const v = WL.CARDS[id].n[k][lv - 1]; return k === 'ward' ? v / (1 + shine) : v * (1 + shine); };
     WL.perks = (id, lv, shine, was) => { const P = WL.CARDS[id].perks; return P ? Object.keys(P).map(k => { const f = v => PERK[k] ? PERK[k](v) : `${Math.round(v * 100)}%`; const now = f(WL.perk(id, k, lv, shine)), old = lv > 1 && was !== undefined ? f(WL.perk(id, k, lv - 1, was)) : null; return P[k].replace('{}', old && old !== now ? `${old} → ${now}` : now); }) : []; };
     /* when there's nothing left to learn */
-    WL.TREATS = {candy: {n: [12, 24, 36, 84], kind: n => `${n} star candies. Crunchy.`}, cookie: {n: [40, 60, 80, 999], kind: n => n > 500 ? 'A heart cookie the size of a plate. Mends everything.' : `A heart cookie. Mends ${n} sparkle.`}, glow: {n: [0, 20, 45, 999], kind: n => 'Fills your Grand Wish right up.' + (n > 500 ? ' And mends everything.' : n ? ` And mends ${n} sparkle.` : '')}};
+    /* what's left when there's nothing left. many: for more than one. col: for its card, tint: for a small picture of it */
+    WL.TREATS = {candy: {name: 'Star Candy', many: 'Star Candy', icon: 'candy', col: '#ffc2dc', tint: '#ff7fb0', n: [12, 24, 36, 84], kind: n => `${n} star candies. Crunchy.`}, cookie: {name: 'Heart Cookie', many: 'Heart Cookies', icon: 'heart', col: '#ffb08a', tint: '#f0447f', n: [40, 60, 80, 999], kind: n => n > 500 ? 'A heart cookie the size of a plate. Mends everything.' : `A heart cookie. Mends ${n} sparkle.`}, glow: {name: 'Bottled Wish', many: 'Bottled Wishes', icon: 'twinkle', col: '#ffe08a', tint: '#f0a52a', n: [0, 20, 45, 999], kind: n => 'Fills your Grand Wish right up.' + (n > 500 ? ' And mends everything.' : n ? ` And mends ${n} sparkle.` : '')}};
 
     /* sewn on for good, one at a time, with star candy */
     WL.CHARMS = {
