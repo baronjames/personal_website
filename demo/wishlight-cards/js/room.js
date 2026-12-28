@@ -145,7 +145,7 @@
         point(q) {
             if (!q !== !this.hot || q && q.name !== this.hot.name) { if (q) WL.Snd.play('hover'); document.body.classList.toggle('pointing', !!q); } this.hot = q; if (!q) { if (this.tag) { this.tag.remove(); this.tag = null; } return; }
             const h = WL.UI.h; if (!this.tag || this.tag.dataset.n !== q.name) { if (this.tag) this.tag.remove(); this.tag = h('div.peek', h('i', {style: {backgroundImage: WL.UI.icon(q.icon, q.col)}}), h('b', q.name)); this.tag.dataset.n = q.name; const top = WL.UI.top(); if (top) top.el.appendChild(this.tag); }
-            const p = WL.R.project(this.cam, q.at), w = this.tag.offsetWidth / 2 + 10; this.tag.style.transform = `translate(${WL.clamp(p[0] * innerWidth, w, innerWidth - w).toFixed(0)}px, ${WL.clamp((1 - p[1]) * innerHeight, 52, innerHeight - 150).toFixed(0)}px)`;
+            const p = WL.R.project(this.cam, q.at), w = this.tag.offsetWidth / 2 + 10; this.tag.style.translate = `calc(${WL.clamp(p[0] * innerWidth, w, innerWidth - w).toFixed(0)}px - 50%) calc(${WL.clamp((1 - p[1]) * innerHeight, 52, innerHeight - 150).toFixed(0)}px - 100%)`;
         }
         /* every frame: whatever's being pointed at, and a wink now and then from something that could be */
         nudge(dt) {
